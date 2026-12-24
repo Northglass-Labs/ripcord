@@ -57,6 +57,11 @@ A public repository has these on as well:
   approval before a workflow runs for somebody from outside;
 - a rule that `main` can't be deleted or rewritten.
 
+GitHub mails a failed daily run to one account only: the one that created the workflow, last changed its schedule or last
+switched it on. To make that yours, switch `audit.yml` and `retry.yml` off and on again (`gh workflow disable audit.yml`,
+then `gh workflow enable audit.yml`). In a public repository GitHub also stops the daily runs after 60 days without any
+activity there; switching them on starts them again.
+
 In a private repository the jobs on a Mac are left out: GitHub counts each of their minutes ten times there.
 
 A new part with outside packages, such as an Android app, needs three additions: its folder in `.github/dependabot.yml`,
