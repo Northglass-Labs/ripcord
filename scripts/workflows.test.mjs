@@ -103,9 +103,14 @@ describe("a release", () => {
     assert.match(publish, /gh release create "\$TAG" --draft --verify-tag/);
   });
 
-  test("builds for Macs and for Linux, each with an ARM and an Intel processor", () => {
-    const targets = [...build.matchAll(/target: ([\w-]+),/g)].map((m) => m[1]);
-    assert.deepEqual(targets.sort(), ["aarch64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-apple-darwin", "x86_64-unknown-linux-musl"]);
+  test("builds for Macs and for Linux, each with an ARM and an Intel processor, on a computer that can start the result", () => {
+    const processor = { "macos-latest": "aarch64", "macos-26-intel": "x86_64", "ubuntu-latest": "x86_64", "ubuntu-24.04-arm": "aarch64" };
+    const builds = [...release.matchAll(/- \{ target: ([\w-]+), os: ([\w.-]+) \}/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(builds.map(([target]) => target).sort(), ["aarch64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-apple-darwin", "x86_64-unknown-linux-musl"]);
+    for (const [target, os] of builds) {
+      assert.equal(processor[os], target.split("-")[0], target);
+      assert.equal(os.startsWith("macos"), target.endsWith("-apple-darwin"), target);
+    }
   });
 });
 

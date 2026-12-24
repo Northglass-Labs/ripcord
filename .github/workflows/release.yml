@@ -21,9 +21,10 @@ jobs:
   build:
     strategy:
       matrix:
+        # Each one on a computer of its own kind, where the script can start the program it has just built.
         include:
           - { target: aarch64-apple-darwin, os: macos-latest }
-          - { target: x86_64-apple-darwin, os: macos-latest }
+          - { target: x86_64-apple-darwin, os: macos-26-intel }
           # Linux builds hold their own C library (musl), so one file runs on every distribution, old or new.
           - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
           - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
