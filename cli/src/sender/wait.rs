@@ -109,6 +109,9 @@ fn tls_config() -> Arc<rustls::ClientConfig> {
     static CONFIG: OnceLock<Result<Arc<rustls::ClientConfig>, String>> = OnceLock::new();
     CONFIG
         .get_or_init(|| {
+            // Deprecated since rustls 0.23.48, because ring has no key exchange that withstands a quantum computer. TLS is
+            // not what keeps a request secret from the network: the card is encrypted for the phone (SPEC 3.4).
+            #[allow(deprecated)]
             let provider = Arc::new(rustls::crypto::ring::default_provider());
             let builder = rustls::ClientConfig::builder_with_provider(provider)
                 .with_safe_default_protocol_versions()
