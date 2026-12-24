@@ -13,7 +13,7 @@ signed.
 | `worker/` | Cloudflare Workers: the hub and the relay |
 | `ios/` | The iOS app and its notification extension |
 | `site/` | The getripcord.app website: Markdown sources, the generator and the generated pages (`public/`) |
-| `packaging/` | The Homebrew formula and the tap's other files (`packaging/homebrew/`) |
+| `packaging/` | The Homebrew formula and the tap's other files (`packaging/homebrew/`), and the licence of the C library in the Linux programs (`packaging/licences/`) |
 | `scripts/` | End-to-end runs, checks, deploys and releases |
 | `docs/` | Decisions (`adr/`), releasing, patching, the privacy policy and the App Store listing |
 

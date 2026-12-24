@@ -170,7 +170,7 @@ Ripcord does not defend against a compromised sender machine. That includes an a
 | `worker/` | The hub and the relay, as Cloudflare Workers |
 | `ios/` | The iOS app and its notification extension |
 | `site/` | The getripcord.app website |
-| `packaging/` | The Homebrew formula and the tap's files |
+| `packaging/` | The Homebrew formula and the tap's files, and the licence of the C library in the Linux programs |
 | `scripts/` | End-to-end runs, deployment and release scripts |
 
 ## Building and testing
