@@ -62,3 +62,24 @@ jobs:
         with:
           name: bottles_${{ matrix.os }}
           path: '*.bottle.*'
+
+  # A release brings programs for two more kinds of computer. There the formula is only installed and tested: Homebrew no
+  # longer supports Intel Macs in full, so its own checks would fail on one.
+  other-computers:
+    if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26-intel
+          - os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@adc387859055a3361ce97cd8b835d79563269a3f # 2026.12.21.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - run: brew install northglass-labs/tap/ripcord && brew test northglass-labs/tap/ripcord

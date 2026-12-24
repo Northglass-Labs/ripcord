@@ -59,6 +59,15 @@ test("the Homebrew tap's workflow is pinned like ours, and its updates come with
   assert.match(actions, /^ {4}directories: \["\/", "\/packaging\/homebrew\/\.github\/workflows"\]$/m);
 });
 
+test("the Homebrew tap installs and tests each program of the formula on the kind of computer it is for", () => {
+  const programs = [...read("packaging/homebrew/Formula/ripcord.rb").matchAll(/\/ripcord-[\d.]+-([\w-]+)\.tar\.gz"/g)].map((m) => m[1]);
+  const made = { "macos-26": "aarch64-apple-darwin", "macos-26-intel": "x86_64-apple-darwin", "ubuntu-latest": "x86_64-unknown-linux-musl", "ubuntu-24.04-arm": "aarch64-unknown-linux-musl" };
+  const jobs = read("packaging/homebrew/.github/workflows/tests.yml").split(/^jobs:$/m)[1].split(/^ {2}(?=[\w-]+:$)/m).slice(1);
+  const testing = jobs.filter((job) => job.includes("run: brew install northglass-labs/tap/ripcord && brew test northglass-labs/tap/ripcord\n"));
+  const tested = testing.flatMap((job) => [...job.matchAll(/^ .*\bos: (?:\[ )?([\w.-]+)/gm)].map((m) => made[m[1]] ?? m[1]));
+  assert.deepEqual(tested.sort(), programs.sort());
+});
+
 test("the daily run checks the packages on main, those of the newest release, and that production runs main", () => {
   const audit = read(".github/workflows/audit.yml");
   assert.match(audit, /schedule:\n\s+- cron: "\d+ \d+ \* \* \*"/);
