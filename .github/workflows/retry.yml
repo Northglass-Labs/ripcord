@@ -1,0 +1,32 @@
+name: Retry
+
+# GitHub cancels a job that has waited 15 minutes for a computer, which happens with Macs, and never starts it again. An
+# update whose checks ended that way would not merge, and main would look broken. So every day this starts such jobs again,
+# for main and for each open update, with those that failed beside them. Where a job only failed, somebody has to look.
+
+on:
+  schedule:
+    - cron: "47 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # start the jobs again
+      pull-requests: read # the open updates
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          updates="$(gh pr list --app dependabot --json headRefOid --jq '.[].headRefOid')"
+          for commit in "$GITHUB_SHA" $updates; do
+            run="$(gh run list --workflow ci.yml --commit "$commit" --status completed --limit 1 --json databaseId --jq '.[].databaseId')"
+            [ -n "$run" ] || continue
+            if gh run view "$run" --json jobs --jq '.jobs[].conclusion' | grep -qx cancelled; then gh run rerun "$run" --failed; fi
+          done

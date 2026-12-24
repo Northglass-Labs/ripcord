@@ -16,7 +16,8 @@ themselves where that is safe.
 1. **Dependabot proposes updates every day** (`.github/dependabot.yml`). A new version waits three days first, so a bad
    one has time to be withdrawn. A security update comes at once.
 2. **CI tests each one** (`.github/workflows/ci.yml`): the tool's tests, the servers' tests, and `scripts/audit.mjs`, which
-   asks osv.dev about every package in both lock files.
+   asks osv.dev about every package in both lock files. Now and then GitHub has no computer free for a test, mostly no Mac,
+   and cancels it after 15 minutes. `.github/workflows/retry.yml` starts such a test again the next day.
 3. **An update that passes merges by itself** when `scripts/update-policy.mjs` allows it: a compatible update of one of
    Ripcord's own dependencies, with what only that dependency brings.
 4. **Every day** (`.github/workflows/audit.yml`) `main` and the newest release of the command-line tool are checked again.

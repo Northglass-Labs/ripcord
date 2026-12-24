@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,6 +90,25 @@ test("the daily run audits the packages of the newest release, and says so when 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("a check that GitHub cancelled is started again the next day, also beside one that failed", () => {
+  const retry = existsSync(join(repo, ".github/workflows/retry.yml")) ? read(".github/workflows/retry.yml") : "";
+  assert.match(retry, /schedule:\n\s+- cron: "\d+ \d+ \* \* \*"/);
+  const [, block] = retry.match(/- run: \|\n((?: {10}.*\n|\n)+)/);
+  // Stands in for GitHub: main and four updates, how the jobs of each one's last run ended, and what is started again.
+  const gh = `gh() {
+    case "$1 $2 $*" in
+      "pr list "*"--app dependabot "*) printf '%s\\n' green failed both untested ;;
+      "run list "*"--workflow ci.yml "*"--status completed "*)
+        case "$*" in *"--commit main "*) echo 1 ;; *"--commit green "*) echo 2 ;; *"--commit failed "*) echo 3 ;; *"--commit both "*) echo 4 ;; esac ;;
+      "run view "*) case "$3" in 1) printf '%s\\n' success cancelled ;; 2) printf '%s\\n' success skipped ;; 3) printf '%s\\n' failure success ;; 4) printf '%s\\n' failure cancelled success ;; esac ;;
+      "run rerun "*) echo "again: $3 $4" ;;
+      *) echo "unexpected: gh $*"; exit 9 ;;
+    esac
+  }\n`;
+  const run = spawnSync("bash", ["-e", "-c", gh + block], { encoding: "utf8", env: { PATH: process.env.PATH, GITHUB_SHA: "main" } });
+  assert.deepEqual([run.status, run.stdout.trim().split("\n")], [0, ["again: 1 --failed", "again: 4 --failed"]], run.stderr);
 });
 
 describe("a release", () => {
