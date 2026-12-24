@@ -1,0 +1,145 @@
+{
+  "description": "Card validation. card is the exact card bytes as a JSON string. Valid cases must parse and pass every rule; invalid cases must fail with the given reason (see SPEC section 9).",
+  "max_card_bytes": 2048,
+  "cases": [
+    {
+      "name": "unlock approval",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": true
+    },
+    {
+      "name": "biometric approval",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"EBESExQVFhcYGRobHB0eHw\",\"title\":\"Delete branch release/2026 on example/repo\",\"severity\":\"critical\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"biometric\",\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": true
+    },
+    {
+      "name": "notice",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": true
+    },
+    {
+      "name": "unknown field is ignored",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572,\"x_future\":true}",
+      "valid": true
+    },
+    {
+      "name": "exactly 2048 bytes with non-ASCII text",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééa\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": true
+    },
+    {
+      "name": "version 2",
+      "card": "{\"v\":2,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "version"
+    },
+    {
+      "name": "v is a string",
+      "card": "{\"v\":\"1\",\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "json"
+    },
+    {
+      "name": "title missing",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "json"
+    },
+    {
+      "name": "unknown kind",
+      "card": "{\"v\":1,\"kind\":\"poll\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "json"
+    },
+    {
+      "name": "unknown severity",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"urgent\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "json"
+    },
+    {
+      "name": "not JSON",
+      "card": "{",
+      "valid": false,
+      "reason": "json"
+    },
+    {
+      "name": "request_id of 15 bytes",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"AAECAwQFBgcICQoLDA0O\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "request_id"
+    },
+    {
+      "name": "request_id with padding",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw==\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "request_id"
+    },
+    {
+      "name": "empty title",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "title"
+    },
+    {
+      "name": "blank title",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"   \",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "title"
+    },
+    {
+      "name": "approval with only approve",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": false,
+      "reason": "approval_actions"
+    },
+    {
+      "name": "approval with deny first",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"},{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": false,
+      "reason": "approval_actions"
+    },
+    {
+      "name": "approval with blank label",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": false,
+      "reason": "approval_actions"
+    },
+    {
+      "name": "approval with auth none",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"none\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": false,
+      "reason": "approval_auth"
+    },
+    {
+      "name": "critical approval without biometric",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"EBESExQVFhcYGRobHB0eHw\",\"title\":\"Delete branch release/2026 on example/repo\",\"severity\":\"critical\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": false,
+      "reason": "critical_auth"
+    },
+    {
+      "name": "notice with actions",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "notice_actions"
+    },
+    {
+      "name": "notice with auth",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"unlock\",\"created_at\":1795581172,\"expires_at\":1795667572}",
+      "valid": false,
+      "reason": "notice_auth"
+    },
+    {
+      "name": "expires_at equals created_at",
+      "card": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795581172}",
+      "valid": false,
+      "reason": "expiry"
+    },
+    {
+      "name": "2049 bytes",
+      "card": "{\"v\":1, \"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééa\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "valid": false,
+      "reason": "size"
+    }
+  ]
+}

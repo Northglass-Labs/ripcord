@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ripcord-relay",
+  "main": "./src/relay/index.ts",
+  "compatibility_date": "2026-11-10",
+  "dev": { "port": 8788 },
+  // Invocation logs would record request headers, which carry bearer tokens.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "durable_objects": {
+    "bindings": [
+      { "name": "RELAY_DEVICE", "class_name": "RelayDevice" },
+      { "name": "RELAY_CAP", "class_name": "RelayCap" },
+      { "name": "RELAY_LIMITER", "class_name": "Limiter" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayDevice", "RelayCap", "Limiter"] }],
+  "vars": { "APNS_TOPIC": "com.northglass.ripcord", "APNS_TEAM_ID": "5AZAN5JTXR", "DEVICE_IDLE_DAYS": "0" },
+  // The development deployment (ripcord-relay-dev on workers.dev),
+  // deployed by scripts/deploy-dev.sh. An environment does not inherit bindings or vars.
+  "env": {
+    "dev": {
+      "name": "ripcord-relay-dev",
+      "workers_dev": true,
+      "preview_urls": false,
+      "durable_objects": {
+        "bindings": [
+          { "name": "RELAY_DEVICE", "class_name": "RelayDevice" },
+          { "name": "RELAY_CAP", "class_name": "RelayCap" },
+          { "name": "RELAY_LIMITER", "class_name": "Limiter" }
+        ]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayDevice", "RelayCap", "Limiter"] }],
+      // Identifiers, not secrets. APNS_PRIVATE_KEY is a Worker secret the owner sets.
+      "vars": { "APNS_TOPIC": "com.northglass.ripcord", "APNS_TEAM_ID": "5AZAN5JTXR", "APNS_KEY_ID": "R85LC45WR3", "DEVICE_IDLE_DAYS": "0" }
+    },
+    // Production on getripcord.app (ADR-010), deployed by scripts/deploy-prod.sh.
+    // Custom domain only: no workers.dev name and no preview URLs.
+    "production": {
+      "name": "ripcord-relay",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "relay.getripcord.app", "custom_domain": true }],
+      // Invocation logs would record request headers, which carry bearer tokens.
+      "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+      "durable_objects": {
+        "bindings": [
+          { "name": "RELAY_DEVICE", "class_name": "RelayDevice" },
+          { "name": "RELAY_CAP", "class_name": "RelayCap" },
+          { "name": "RELAY_LIMITER", "class_name": "Limiter" }
+        ]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayDevice", "RelayCap", "Limiter"] }],
+      // Identifiers, not secrets. APNS_PRIVATE_KEY is a Worker secret the owner sets.
+      "vars": { "APNS_TOPIC": "com.northglass.ripcord", "APNS_TEAM_ID": "5AZAN5JTXR", "APNS_KEY_ID": "R85LC45WR3", "DEVICE_IDLE_DAYS": "90" }
+    }
+  }
+}

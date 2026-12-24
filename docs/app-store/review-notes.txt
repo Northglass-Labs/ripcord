@@ -1,0 +1,25 @@
+Ripcord is the iPhone half of an approvals system. A command-line tool (ripcord) on a computer sends an end-to-end encrypted request through a hub and a push relay to this app. The person approves or denies on the iPhone, and the answer is signed on the phone. There are no accounts, no login, no purchases, no ads, no analytics and no third-party SDKs.
+
+QUICKEST REVIEW (no computer needed)
+1. Launch the app. Finish the welcome: tap "Continue", then "Not now" or "Allow notifications", then "Later".
+2. On the empty inbox, tap "Try a sample request". The first run's pairing page has the same button. It opens a request marked "Sample" with Approve and Deny. It is built into the app, visible to every user, makes no network call and signs nothing.
+3. A demo video of the real flow on a physical iPhone (pairing, a lock-screen alert, Face ID approval, the tool receiving the answer) is attached to this submission.
+
+FULL FLOW (needs a Mac or Linux computer, and an iPhone with Face ID or Touch ID set up)
+1. Install the tool: brew install northglass-labs/tap/ripcord
+2. Run: ripcord pair --hub https://hub.getripcord.app
+3. In the app, tap "Pair a computer", then "Scan the code", allow the camera, scan the QR code, and check that the six-digit code matches the one the terminal shows. Answer y in the terminal.
+4. Run: ripcord ask --timeout 1800 "Deploy the website to production?"
+5. A notification arrives. Open it, then tap Approve or Deny. The terminal exits with 0 for approved and 1 for denied. The request waits up to 30 minutes for an answer.
+The hub and relay stay up through the review. If a push is late, open the app and pull down the inbox to refresh.
+
+PERMISSIONS AND EXTENSIONS
+- Notifications: asked after a screen that explains why, and optional. Without them the app pairs and answers all the same, and shows new requests when it is opened.
+- Camera: only to scan the pairing QR code.
+- Face ID: only for requests that require it. Requests that require only unlock are answered from the notification, and iOS shows its own unlock prompt. The app uses LocalAuthentication only and never reads biometric data.
+- Notification service extension (com.northglass.ripcord.notification-service): receives the push, decrypts the request on the device, verifies the sender's signature and sets the visible text. The push itself carries a generic alert, the hub's address and random IDs for routing, the expiry and, when it fits, the encrypted request.
+- App Group and keychain access group: shared between the app and the extension for keys and received requests.
+- Export compliance: ITSAppUsesNonExemptEncryption is NO. The app uses only Apple's CryptoKit and HTTPS.
+
+CONTACT
+hello@northglass.io. We can run a live pairing session at a time you choose.

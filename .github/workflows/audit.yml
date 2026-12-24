@@ -1,0 +1,43 @@
+name: Audit
+
+# Every day, without waiting for a change: does main, or the newest release of the command-line tool, hold a package with a
+# known vulnerability, and does production run main? The maintainers hear of a failed run, and so of a fix
+# that nobody merged, or that was merged and never released or deployed (docs/patching.md).
+#
+# One job, whose checks each run whatever the one before found.
+
+on:
+  schedule:
+    - cron: "17 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the releases' tags, and the commit production runs, have to be here
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: main
+        run: node scripts/audit.mjs
+      - name: the newest release
+        if: ${{ !cancelled() }}
+        run: |
+          tag="$(git for-each-ref --count=1 --sort=-version:refname --format='%(refname:short)' 'refs/tags/v[0-9]*')"
+          if [ -z "$tag" ]; then
+            echo "::notice::No version has been released yet."
+            exit 0
+          fi
+          git show "$tag:cli/Cargo.lock" > "$RUNNER_TEMP/$tag-Cargo.lock"
+          node scripts/audit.mjs "$RUNNER_TEMP/$tag-Cargo.lock"
+      - name: production
+        if: ${{ !cancelled() }}
+        run: node scripts/production.mjs

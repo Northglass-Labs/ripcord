@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, test } from "node:test";
+import { waitsForReview } from "./update-policy.mjs";
+
+const repo = fileURLToPath(new URL("..", import.meta.url));
+const read = (path) => readFileSync(join(repo, path), "utf8");
+const workflows = readdirSync(join(repo, ".github/workflows")).map((name) => [name, read(`.github/workflows/${name}`)]);
+
+/** The names in `patterns: [...]` of a Dependabot group. */
+const group = (name) => read(".github/dependabot.yml").match(new RegExp(`^ {6}${name}:\\n(?: {8}.*\\n)*? {8}patterns: \\[(.*)\\]$`, "m"))[1].match(/[^", ]+/g);
+
+describe("the workflows", () => {
+  for (const [name, text] of workflows) {
+    test(`${name} runs only actions pinned to a commit, with the version beside it`, () => {
+      for (const [, use] of text.matchAll(/uses: (.+)/g)) assert.match(use, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    });
+
+    test(`${name} may only read, unless a job says otherwise, and keeps no credentials in the checkout`, () => {
+      assert.match(text, /^permissions:\n {2}contents: read\n(?! )/m);
+      assert.equal([...text.matchAll(/persist-credentials: false/g)].length, [...text.matchAll(/uses: actions\/checkout@/g)].length);
+    });
+
+    test(`${name} puts nothing a pull request can write into a script`, () => {
+      for (const [, script] of text.matchAll(/run: ((?:\|\n(?: {10}.*\n|\n)+)|.+\n)/g)) assert.doesNotMatch(script, /\$\{\{/);
+    });
+  }
+
+  test("every pull request and every push to main runs every check", () => {
+    const ci = read(".github/workflows/ci.yml");
+    assert.match(ci, /^on:\n {2}pull_request:\n {2}push:\n {4}branches: \[main\]\n {2}workflow_dispatch:\n/m);
+    assert.doesNotMatch(ci, /paths/);
+  });
+
+  test("the checks can be started by hand", () => {
+    assert.match(read(".github/workflows/ci.yml"), /^ {2}workflow_dispatch:$/m);
+  });
+
+  test("merging is for Dependabot's own package updates that passed every check", () => {
+    const merge = read(".github/workflows/ci.yml").split(/^ {2}merge-update:$/m)[1];
+    assert.match(merge, /needs: \[cli, worker, audit\]/);
+    assert.match(merge, /github\.event\.pull_request\.user\.login == 'dependabot\[bot\]' &&\n\s+github\.actor == 'dependabot\[bot\]'/);
+    assert.match(merge, /git show HEAD\^1:scripts\/update-policy\.mjs/);
+    assert.match(merge, /--match-head-commit/);
+  });
+});
+
+test("the daily run checks the packages on main, those of the newest release, and that production runs main", () => {
+  const audit = read(".github/workflows/audit.yml");
+  assert.match(audit, /schedule:\n\s+- cron: "\d+ \d+ \* \* \*"/);
+  // One job: its checks share a checkout.
+  assert.equal([...audit.matchAll(/^ {4}runs-on: /gm)].length, 1);
+  const checks = audit.split(/^ {6}- (?=name: )/m).slice(1);
+  assert.deepEqual(checks.map((c) => c.match(/^name: (.+)$/m)[1]), ["main", "the newest release", "production"]);
+  assert.match(checks[0], /run: node scripts\/audit\.mjs$/m);
+  assert.match(checks[2], /run: node scripts\/production\.mjs$/m);
+  // What one check finds must not keep the next from running.
+  for (const check of checks.slice(1)) assert.match(check, /^ {8}if: \$\{\{ !cancelled\(\) \}\}$/m);
+  // The releases' tags, and the commit production runs, have to be in the checkout.
+  assert.match(audit, /fetch-depth: 0/);
+});
+
+test("the daily run audits the packages of the newest release, and says so when there is none", () => {
+  const [, block] = read(".github/workflows/audit.yml").match(/- name: the newest release\n[\s\S]*?run: \|\n((?: {10}.*\n|\n)+)/);
+  const dir = mkdtempSync(join(tmpdir(), "ripcord-audit-"));
+  try {
+    const sh = (script, env = {}) => spawnSync("bash", ["-e", "-c", script], { cwd: dir, encoding: "utf8", env: { PATH: process.env.PATH, HOME: dir, RUNNER_TEMP: dir, GIT_CONFIG_NOSYSTEM: "1", ...env } });
+    const node = 'node() { echo "node $1 $(cat "$2")"; }\n';
+    const commit = (version) => `mkdir -p cli; echo "packages of ${version}" > cli/Cargo.lock; git add cli; git -c user.name=test -c user.email=test@example.com commit -q -m ${version}; git tag ${version}\n`;
+    assert.equal(sh("git init -q --initial-branch=main .").status, 0);
+    const none = sh(node + block);
+    assert.deepEqual([none.status, none.stdout.trim()], [0, "::notice::No version has been released yet."], none.stderr);
+    assert.equal(sh(commit("v1.10.0") + commit("v1.9.0") + commit("testflight-7")).status, 0);
+    const newest = sh(node + block);
+    assert.deepEqual([newest.status, newest.stdout.trim()], [0, "node scripts/audit.mjs packages of v1.10.0"], newest.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe("a release", () => {
+  const release = read(".github/workflows/release.yml");
+  const [, build, publish] = release.match(/^ {2}build:\n([\s\S]*?)^ {2}release:\n([\s\S]*)$/m);
+
+  test("the job that may write builds nothing, and leaves publishing to the owner", () => {
+    assert.doesNotMatch(build, /permissions:|: write/);
+    assert.doesNotMatch(publish, /cargo|rustup|scripts\/|actions\/checkout/);
+    assert.match(publish, /if: github\.ref_type == 'tag'/);
+    assert.match(publish, /gh release create "\$TAG" --draft --verify-tag/);
+  });
+
+  test("builds for Macs and for Linux, each with an ARM and an Intel processor", () => {
+    const targets = [...build.matchAll(/target: ([\w-]+),/g)].map((m) => m[1]);
+    assert.deepEqual(targets.sort(), ["aarch64-apple-darwin", "aarch64-unknown-linux-musl", "x86_64-apple-darwin", "x86_64-unknown-linux-musl"]);
+  });
+});
+
+describe("Dependabot's groups match the rule for merging", () => {
+  test("the crates and tools that wait for a review come apart from the rest", () => {
+    const crates = [...read("cli/Cargo.toml").split("[dependencies]")[1].matchAll(/^([\w-]+) = /gm)].map((m) => m[1]);
+    assert.deepEqual(group("cryptography").sort(), crates.filter((c) => waitsForReview("cli", c)).sort());
+    const tools = Object.keys(JSON.parse(read("worker/package.json")).devDependencies);
+    const held = tools.filter((t) => waitsForReview("worker", t));
+    for (const tool of held) assert.ok(group("deploy-tools").some((p) => p === tool || (p.endsWith("*") && tool.startsWith(p.slice(0, -1)))), tool);
+    for (const tool of group("checks")) assert.ok(!waitsForReview("worker", tool), tool);
+  });
+});

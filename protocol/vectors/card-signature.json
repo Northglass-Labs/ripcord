@@ -1,0 +1,64 @@
+{
+  "description": "Card signature: ECDSA P-256 over SHA-256 of signing_message = msg(\"ripcord-card-v1\", inbox_id, sender_id, sha256(card)). signature is deterministic (RFC 6979). The same signature with s replaced by n - s is also valid.",
+  "sender_sig_sk": "1af21f9f5697b6c8e9fa954b2c6fe7106b3944689bd2331b4c73ebecf7bf1136",
+  "sender_sig_pub": "04349478b6d3a9a23a11718dd370b3fc53f7a3738f9336703c757848b1e62c3b7961986bd4d172511f45ed0284e5d58dddcf2c96116a30cf9044f4d912ac98cb79",
+  "inbox_id": "inbox-1",
+  "sender_id": "sender-1",
+  "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+  "card_sha256": "7c5789a73e40c8af00490780da5fc6f6106cf3fdeabda3cae4030f1dcdc372fa",
+  "signing_message": "0000000f726970636f72642d636172642d763100000007696e626f782d310000000873656e6465722d31000000207c5789a73e40c8af00490780da5fc6f6106cf3fdeabda3cae4030f1dcdc372fa",
+  "signature": "2f694e727bb4470c2cab96074db3c038df20f479a98c5a10547a02375f27622ed5bf17a8cbcb8231c7cfae43db9d4580b76da099329540ce74de0f7d52a99603",
+  "also_valid_signatures": [
+    {
+      "name": "same r, s replaced by n - s",
+      "signature": "2f694e727bb4470c2cab96074db3c038df20f479a98c5a10547a02375f27622e2a40e85634347dcf383051bc2462ba7f05795a1474825db67edbbb45a9b98f4e"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "sender ID relabelled",
+      "inbox_id": "inbox-1",
+      "sender_id": "sender-2",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "sender_sig_pub": "04349478b6d3a9a23a11718dd370b3fc53f7a3738f9336703c757848b1e62c3b7961986bd4d172511f45ed0284e5d58dddcf2c96116a30cf9044f4d912ac98cb79",
+      "signature": "2f694e727bb4470c2cab96074db3c038df20f479a98c5a10547a02375f27622ed5bf17a8cbcb8231c7cfae43db9d4580b76da099329540ce74de0f7d52a99603",
+      "reason": "signature"
+    },
+    {
+      "name": "inbox ID relabelled",
+      "inbox_id": "inbox-2",
+      "sender_id": "sender-1",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "sender_sig_pub": "04349478b6d3a9a23a11718dd370b3fc53f7a3738f9336703c757848b1e62c3b7961986bd4d172511f45ed0284e5d58dddcf2c96116a30cf9044f4d912ac98cb79",
+      "signature": "2f694e727bb4470c2cab96074db3c038df20f479a98c5a10547a02375f27622ed5bf17a8cbcb8231c7cfae43db9d4580b76da099329540ce74de0f7d52a99603",
+      "reason": "signature"
+    },
+    {
+      "name": "card re-written with a space after each key colon",
+      "inbox_id": "inbox-1",
+      "sender_id": "sender-1",
+      "card": "{\"v\": 1,\"kind\": \"approval\",\"request_id\": \"AAECAwQFBgcICQoLDA0ODw\",\"title\": \"Deploy café-api to production\",\"body\": \"All the tests have run.\",\"fields\": [{\"k\": \"Agent\",\"v\": \"Claude\"},{\"k\": \"In\",\"v\": \"~/code/web/cafe-api\"}],\"severity\": \"warning\",\"actions\": [{\"id\": \"approve\",\"label\": \"Approve\",\"style\": \"default\"},{\"id\": \"deny\",\"label\": \"Deny\",\"style\": \"destructive\"}],\"auth\": \"unlock\",\"source\": {\"sender\": \"studio mac\"},\"created_at\": 1795581172,\"expires_at\": 1795581472}",
+      "sender_sig_pub": "04349478b6d3a9a23a11718dd370b3fc53f7a3738f9336703c757848b1e62c3b7961986bd4d172511f45ed0284e5d58dddcf2c96116a30cf9044f4d912ac98cb79",
+      "signature": "2f694e727bb4470c2cab96074db3c038df20f479a98c5a10547a02375f27622ed5bf17a8cbcb8231c7cfae43db9d4580b76da099329540ce74de0f7d52a99603",
+      "reason": "signature"
+    },
+    {
+      "name": "signed by another key",
+      "inbox_id": "inbox-1",
+      "sender_id": "sender-1",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "sender_sig_pub": "04349478b6d3a9a23a11718dd370b3fc53f7a3738f9336703c757848b1e62c3b7961986bd4d172511f45ed0284e5d58dddcf2c96116a30cf9044f4d912ac98cb79",
+      "signature": "f5c188879e6ff7fba98abb17b5f5df876bcffa70ca05bb0b6fe7a8c5067c72e68dde7e1df0e3bd5b571768f24868e2da7d839de99ddb0ee9895fd3ceac6423c5",
+      "reason": "signature"
+    },
+    {
+      "name": "signature cut to 63 bytes",
+      "inbox_id": "inbox-1",
+      "sender_id": "sender-1",
+      "card": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+      "sender_sig_pub": "04349478b6d3a9a23a11718dd370b3fc53f7a3738f9336703c757848b1e62c3b7961986bd4d172511f45ed0284e5d58dddcf2c96116a30cf9044f4d912ac98cb79",
+      "signature": "2f694e727bb4470c2cab96074db3c038df20f479a98c5a10547a02375f27622ed5bf17a8cbcb8231c7cfae43db9d4580b76da099329540ce74de0f7d52a996",
+      "reason": "malformed"
+    }
+  ]
+}

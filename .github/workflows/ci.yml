@@ -1,0 +1,142 @@
+name: CI
+
+# Every pull request and every push to main runs the checks a developer runs (CONTRIBUTING.md), and looks for packages
+# with a known vulnerability. Dependabot's updates that pass then merge by themselves, as far as the rule in
+# scripts/update-policy.mjs allows (docs/patching.md).
+#
+# A private repository skips the jobs on a Mac: GitHub counts each of their minutes ten times there.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event.repository.private && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo test --locked --manifest-path cli/Cargo.toml
+
+  # Apart from the tests: a new Rust release can add a warning, and that must not hold up a security update.
+  cli-style:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - run: cargo fmt --check --manifest-path cli/Cargo.toml
+      - run: cargo clippy --locked --all-targets --manifest-path cli/Cargo.toml -- -D warnings
+
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci --ignore-scripts --prefix worker
+      - run: npm run verify --prefix worker
+
+  # The offline tests of the scripts and the website. Two of them draw with a Mac's own tools.
+  scripts-and-site:
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node --test 'scripts/*.test.mjs' 'site/test/*.test.mjs'
+      - run: node site/build.mjs --check
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: node scripts/audit.mjs
+
+  # Only for a commit Dependabot pushed to its own cargo or npm branch: a person's push to it leaves it for a review.
+  # Nothing of the update runs here, and the rule comes from main, not from the pull request.
+  merge-update:
+    needs: [cli, worker, audit]
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.base.ref == 'main' &&
+      (startsWith(github.head_ref, 'dependabot/cargo/') || startsWith(github.head_ref, 'dependabot/npm_and_yarn/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # merge
+      pull-requests: write # merge, and label what waits for a review
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      DESCRIPTION: ${{ github.event.pull_request.body }}
+    steps:
+      # The merge the checks ran on, and its first parent, main as it was then.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Decide
+        id: policy
+        run: |
+          git show HEAD^1:scripts/update-policy.mjs > "$RUNNER_TEMP/update-policy.mjs"
+          node "$RUNNER_TEMP/update-policy.mjs"
+      - name: Leave it for a review
+        if: steps.policy.outputs.merge != 'true'
+        run: |
+          gh label create daily-run --force --color 5319E7 --description "An update that waits for a review (docs/patching.md)"
+          gh pr edit "$PR_URL" --add-label daily-run
+      # The checks hold for main as it was. When main has moved since, in this part or in the protocol both parts
+      # share, the update waits: Dependabot tests it again when it rebases it.
+      - name: Merge the tested commit
+        if: steps.policy.outputs.merge == 'true'
+        run: |
+          part="$(git diff --name-only HEAD^1 HEAD | cut -d/ -f1 | sort -u)"
+          moved="$(gh api "repos/$GH_REPO/compare/$(git rev-parse HEAD^1)...main" --jq '.files[].filename')"
+          if grep -qE "^($part|protocol)/" <<< "$moved"; then
+            echo "main has moved in $part since the checks ran, so this update waits to be rebased." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"

@@ -1,0 +1,182 @@
+name: Ripcord
+options:
+  bundleIdPrefix: com.northglass
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+packages:
+  RipcordPackage:
+    path: RipcordPackage
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 5AZAN5JTXR
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    # The relay is a build setting: no hub, invite or push can change it.
+    # Release points at the production relay; a development build overrides it with
+    # RIPCORD_RELAY_URL=... on the xcodebuild command line (scripts/ios-release.sh does).
+  configs:
+    Debug:
+      RIPCORD_RELAY_URL: "http://127.0.0.1:8788"
+      RIPCORD_APNS_ENV: sandbox
+    Release:
+      RIPCORD_RELAY_URL: "https://relay.getripcord.app"
+      RIPCORD_APNS_ENV: production
+
+targets:
+  Ripcord:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - package: RipcordPackage
+        product: RipcordKit
+      - package: RipcordPackage
+        product: RipcordCore
+      - package: RipcordPackage
+        product: RipcordSample
+      - target: RipcordNotificationService
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.northglass.ripcord
+        PRODUCT_NAME: Ripcord
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: App/Info.plist
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_ENTITLEMENTS: Config/Ripcord-Debug.entitlements
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "iPhone Distribution"
+          PROVISIONING_PROFILE_SPECIFIER: "Ripcord App Store 2026-12"
+          CODE_SIGN_ENTITLEMENTS: Config/Ripcord.entitlements
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Ripcord
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiredDeviceCapabilities: [arm64]
+        NSCameraUsageDescription: Ripcord uses the camera to scan the pairing code on your computer.
+        NSFaceIDUsageDescription: Ripcord uses Face ID to confirm it's you before it signs an answer to a critical request.
+        # Export compliance: exempt, because all of the app's encryption is Apple's CryptoKit and HTTPS.
+        # Any other encryption needs a new answer.
+        ITSAppUsesNonExemptEncryption: false
+        # Canonical hub URLs allow plain http only for localhost and 127.0.0.1 (SPEC 4.2).
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        RipcordRelayURL: $(RIPCORD_RELAY_URL)
+        RipcordApnsEnvironment: $(RIPCORD_APNS_ENV)
+        RipcordKeychainGroup: $(AppIdentifierPrefix)com.northglass.ripcord.shared
+
+  RipcordNotificationService:
+    type: app-extension
+    platform: iOS
+    sources:
+      - NotificationService
+      - Shared
+    dependencies:
+      - package: RipcordPackage
+        product: RipcordKit
+      - package: RipcordPackage
+        product: RipcordCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.northglass.ripcord.notification-service
+        PRODUCT_NAME: RipcordNotificationService
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: NotificationService/Info.plist
+      configs:
+        Debug:
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_ENTITLEMENTS: Config/NotificationService-Debug.entitlements
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "iPhone Distribution"
+          PROVISIONING_PROFILE_SPECIFIER: "Ripcord Notification Service App Store 2026-12"
+          CODE_SIGN_ENTITLEMENTS: Config/NotificationService.entitlements
+    info:
+      path: NotificationService/Info.plist
+      properties:
+        CFBundleDisplayName: Ripcord Notification Service
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+        RipcordRelayURL: $(RIPCORD_RELAY_URL)
+        RipcordApnsEnvironment: $(RIPCORD_APNS_ENV)
+        RipcordKeychainGroup: $(AppIdentifierPrefix)com.northglass.ripcord.shared
+
+  RipcordTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    dependencies:
+      - target: Ripcord
+      - package: RipcordPackage
+        product: RipcordKit
+      - package: RipcordPackage
+        product: RipcordCore
+      - package: RipcordPackage
+        product: RipcordSample
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.northglass.ripcord.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ripcord.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Ripcord"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  RipcordUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Ripcord
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.northglass.ripcord.uitests
+        TEST_TARGET_NAME: Ripcord
+
+schemes:
+  Ripcord:
+    build:
+      targets:
+        Ripcord: all
+        RipcordTests: [test]
+        RipcordUITests: [test]
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - name: RipcordTests
+        - name: RipcordUITests
+    archive:
+      config: Release

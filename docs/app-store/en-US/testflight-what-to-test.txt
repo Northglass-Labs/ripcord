@@ -1,0 +1,5 @@
+- Run ripcord setup on your computer and pair this iPhone. Was any step unclear?
+- Answer one request from the lock screen and one in the app.
+- Read a request as if you did not expect it. Is it clear what is asked, by which computer, and why?
+
+Something wrong or unclear? Take a screenshot and share it as TestFlight feedback, or write to hello@northglass.io. Please leave out anything private.

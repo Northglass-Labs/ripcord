@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Support | Ripcord</title>
+<meta name="description" content="Contact Northglass about Ripcord, and fixes for notifications, blocked requests and pairing a new iPhone.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="bar">
+<a class="brand" href="/"><svg viewBox="0 0 780 959" aria-hidden="true"><path fill-rule="evenodd" d="M328,0L328,385L308,385C295.85,385 286,394.85 286,407L286,465L247,465C110.59,465 0,575.59 0,712C0,848.41 110.59,959 247,959L533,959C669.41,959 780,848.41 780,712C780,575.59 669.41,465 533,465L494,465L494,407C494,394.85 484.15,385 472,385L452,385L452,0ZM247,611L533,611C588.78,611 634,656.22 634,712C634,767.78 588.78,813 533,813L247,813C191.22,813 146,767.78 146,712C146,656.22 191.22,611 247,611Z"/></svg><span>Ripcord</span></a>
+<nav aria-label="Main"><ul><li><a href="/privacy">Privacy</a></li><li><a href="/security">Security</a></li><li><a href="/support" aria-current="page">Support</a></li></ul></nav>
+</div>
+</header>
+<main id="main">
+<h1 id="support">Support</h1>
+<h2 id="contact">Contact</h2>
+<p>Write to <a href="mailto:hello@northglass.io">hello@northglass.io</a>. Please do not send real request contents or other people&#39;s data.</p>
+<h2 id="try-a-sample-request">Try a sample request</h2>
+<p>On the empty inbox, tap &quot;Try a sample request&quot;. It makes no network call and signs nothing, so you can see what a request looks like before you pair a computer.</p>
+<h2 id="notifications-are-not-arriving">Notifications are not arriving</h2>
+<ol>
+<li>Open Settings in the app. The Notifications row reads Allowed, Off or Not asked. When it reads Off, &quot;Open Settings&quot; takes you to iOS Settings to turn notifications on. When it reads Not asked, &quot;Allow&quot; asks iOS for permission.</li>
+<li>Look at the top of the inbox. When notifications are off, a notice there says &quot;Notifications are off, so requests won&#39;t reach your lock screen.&quot; and has a Turn on button.</li>
+<li>Pull down on the inbox to refresh. A request whose push was late shows up then.</li>
+<li>Is a Focus such as Do Not Disturb on? Let Ripcord through it, on the iPhone: Settings &gt; Focus &gt; the Focus &gt; Apps &gt; Allow Notifications From &gt; add Ripcord.</li>
+</ol>
+<h2 id="ripcord-blocked-an-unverified-request">&quot;Ripcord blocked an unverified request&quot;</h2>
+<p>Ripcord shows this when a request does not verify. It shows only that line: no content from the request is displayed, and nothing is signed. The line under it says why in plain words, and Details shows the reason code. If you did not expect the request, leave it. If it keeps happening with your own computer, <a href="mailto:hello@northglass.io">write to us</a> with the reason shown, not the request&#39;s contents.</p>
+<h2 id="pairing-again-after-a-new-iphone">Pairing again after a new iPhone</h2>
+<p>Ripcord&#39;s keys stay on the iPhone that made them, so a new iPhone must pair again. On your computer, run <code>ripcord devices</code> to list the paired phones, then <code>ripcord unpair 1</code> to remove the old one (use its number from that list, or its exact name in quotes), then <code>ripcord setup</code> and scan the new code.</p>
+<h2 id="critical-requests-can-t-be-answered">Critical requests can&#39;t be answered</h2>
+<p>Critical requests, and ones sent with <code>--auth biometric</code>, need Face ID or Touch ID for each answer. When every one of them fails:</p>
+<ul>
+<li><strong>Ripcord isn&#39;t allowed to use Face ID.</strong> iOS asks you once. If you said no, turn on Face ID for Ripcord in the iPhone&#39;s Settings.</li>
+<li><strong>Face ID was set up again since you paired, or a fingerprint was added or removed.</strong> The key for these answers is bound to the face or the fingerprints of that time, so iOS discards it, and pairing again on its own does not replace it. Open Settings in the app and choose &quot;Leave this hub&quot;. Then, on each of your computers, run <code>ripcord devices</code> to find this iPhone, <code>ripcord unpair 1</code> to remove it (use its number from that list, or its exact name in quotes), and <code>ripcord setup</code> to pair it again.</li>
+</ul>
+<h2 id="deleting-your-data">Deleting your data</h2>
+<p>You can delete your data yourself, at once, from the app, or on your computer with <code>ripcord unpair --all</code>, which removes every paired phone. What each step removes, and what expires on its own, is in the <a href="/privacy#deleting-your-data">privacy policy</a>.</p>
+<h2 id="reporting-a-vulnerability">Reporting a vulnerability</h2>
+<p>Please do not open a public report. How to reach us and what we cover is in the <a href="/security#reporting-a-vulnerability">security policy</a>.</p>
+</main>
+<footer>
+<p><a href="https://northglass.io/">a Northglass Product</a></p>
+<p><a href="mailto:hello@northglass.io">hello@northglass.io</a> <span aria-hidden="true">&middot;</span> <a href="https://github.com/Northglass-Labs/ripcord">Source</a></p>
+</footer>
+</body>
+</html>

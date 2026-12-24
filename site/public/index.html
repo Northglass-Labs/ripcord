@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Ripcord | Approvals you sign on your iPhone</title>
+<meta name="description" content="Ripcord is an end-to-end encrypted approvals app. Agents ask, you approve or deny on your iPhone, and your answer is signed there.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="bar">
+<a class="brand" href="/"><svg viewBox="0 0 780 959" aria-hidden="true"><path fill-rule="evenodd" d="M328,0L328,385L308,385C295.85,385 286,394.85 286,407L286,465L247,465C110.59,465 0,575.59 0,712C0,848.41 110.59,959 247,959L533,959C669.41,959 780,848.41 780,712C780,575.59 669.41,465 533,465L494,465L494,407C494,394.85 484.15,385 472,385L452,385L452,0ZM247,611L533,611C588.78,611 634,656.22 634,712C634,767.78 588.78,813 533,813L247,813C191.22,813 146,767.78 146,712C146,656.22 191.22,611 247,611Z"/></svg><span>Ripcord</span></a>
+<nav aria-label="Main"><ul><li><a href="/privacy">Privacy</a></li><li><a href="/security">Security</a></li><li><a href="/support">Support</a></li></ul></nav>
+</div>
+</header>
+<main id="main">
+<h1 id="approvals-you-sign-on-your-iphone">Approvals you sign on your iPhone</h1>
+<p>Ripcord is an end-to-end encrypted approvals app. An agent or a script asks, your iPhone shows the request, and you approve or deny it there. Your answer is signed on the phone, so nothing in between can answer for you.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Set up.</strong> Run <code>ripcord setup</code> on your computer. It shows a QR code. Scan it with the app, then check that both screens show the same six-digit code.</li>
+<li><strong>Ask.</strong> An agent or a script runs <code>ripcord ask &quot;Deploy to production?&quot;</code>. The request is encrypted on your computer and your iPhone gets a notification.</li>
+<li><strong>Answer.</strong> You approve or deny on the iPhone. Your answer is signed with a key that never leaves the phone, and the command exits 0 when you approve and 1 when you deny.</li>
+</ol>
+<pre><code class="language-sh">ripcord ask &quot;Deploy to production?&quot; &amp;&amp; ./deploy
+</code></pre>
+<h2 id="install">Install</h2>
+<ul>
+<li><strong>The iPhone app</strong> is coming to the App Store. It needs iOS 17 or later, and Face ID or Touch ID set up.</li>
+<li><strong>The <code>ripcord</code> command-line tool</strong> installs with Homebrew, on a Mac or on Linux: <code>brew install northglass-labs/tap/ripcord</code>. The <a href="/install">install page</a> has the rest.</li>
+</ul>
+<h2 id="the-security-model-in-brief">The security model in brief</h2>
+<ul>
+<li>Requests are end-to-end encrypted from your computer to your iPhone.</li>
+<li>Your answer is signed on the iPhone with a key that never leaves it.</li>
+<li>The hub and the push relay carry ciphertext. They see metadata, such as routing IDs, timing and sizes, and the hub sees whether you approved or denied. They cannot answer for you. The relay can put its own text on the lock screen, but Approve on a notification the app did not write never answers: the request waits in the app.</li>
+<li>A request that does not verify is blocked, and its contents are never shown.</li>
+<li>Failure is closed: a missing answer is never a yes.</li>
+</ul>
+<p>The details are on the <a href="/security">security page</a>, with the <a href="/privacy">privacy policy</a> beside it.</p>
+<h2 id="source-and-self-hosting">Source and self-hosting</h2>
+<p>Ripcord is open source, under the Apache License 2.0: <a href="https://github.com/Northglass-Labs/ripcord">Northglass-Labs/ripcord on GitHub</a>. You can run your own hub, a Cloudflare Worker, and point the command-line tool at it with <code>ripcord setup --hub https://hub.example.com</code>. Push notifications still pass through Northglass&#39;s relay.</p>
+<h2 id="more">More</h2>
+<ul>
+<li><a href="/privacy">Privacy</a>: what Ripcord stores, for how long, and how to delete it.</li>
+<li><a href="/security">Security</a>: how to report a vulnerability, and the threat model.</li>
+<li><a href="/support">Support</a>: contact, and fixes for the common problems.</li>
+</ul>
+</main>
+<footer>
+<p><a href="https://northglass.io/">a Northglass Product</a></p>
+<p><a href="mailto:hello@northglass.io">hello@northglass.io</a> <span aria-hidden="true">&middot;</span> <a href="https://github.com/Northglass-Labs/ripcord">Source</a></p>
+</footer>
+</body>
+</html>

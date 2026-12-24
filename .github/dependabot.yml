@@ -1,0 +1,61 @@
+# Update pull requests, every day (docs/patching.md). A new version waits three days before it is proposed, so a bad or
+# malicious one has time to be withdrawn; a security update comes at once, without the wait.
+#
+# What the merge rule (scripts/update-policy.mjs) leaves for a review comes in groups of its own, so it never holds up
+# the rest; scripts/workflows.test.mjs keeps the two in step. The parts run at different times, so that one update is
+# merged before the next is tested.
+version: 2
+
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/cli"
+    schedule:
+      interval: "daily"
+      time: "08:00"
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "fix(deps)"
+    groups:
+      cryptography:
+        patterns: ["getrandom", "hmac", "hpke", "p256", "rand_core", "rustls", "sha2", "webpki-roots", "zeroize"]
+        update-types: ["minor", "patch"]
+      # Below 1.0 a minor update may break its users, and then waits for a review.
+      below-one:
+        patterns: ["base64", "hex", "qrcode", "tungstenite"]
+        update-types: ["minor", "patch"]
+      other:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/worker"
+    schedule:
+      interval: "daily"
+      time: "09:00"
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "chore(deps)"
+    # typescript-eslint does not support TypeScript 7 yet.
+    ignore: [{ dependency-name: "typescript", versions: ["7.x"] }]
+    groups:
+      deploy-tools:
+        patterns: ["wrangler", "@cloudflare/*", "vitest"]
+        update-types: ["minor", "patch"]
+      checks:
+        patterns: ["eslint", "@eslint/*", "typescript", "typescript-eslint"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "10:00"
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        patterns: ["*"]

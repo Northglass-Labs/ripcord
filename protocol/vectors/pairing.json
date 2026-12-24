@@ -1,0 +1,135 @@
+{
+  "description": "Pairing: transcript, both MACs, six-digit code and invite URI for fixed inputs. pairing_secret is the bytes 00 01 ... 1f. Keys are SEC1 uncompressed hex.",
+  "pairing_secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "pairing_id": "pairing-0001",
+  "hub_url": "https://hub.example.com",
+  "sender_sig_pub": "04349478b6d3a9a23a11718dd370b3fc53f7a3738f9336703c757848b1e62c3b7961986bd4d172511f45ed0284e5d58dddcf2c96116a30cf9044f4d912ac98cb79",
+  "device_sig_pub": "04c0024fb913092ad84c96512e8da20e3d7e62a7c3eebd546e42f06a08f576d6c1f152af6486ce9578f326b29328253ac8f0d6cddfb0a1278a3855d53ca9d36eee",
+  "device_sig_strict_pub": "0436978ebcdda76eb1714a457dc90cef53323b9184472996e25e1041c4765472ed2c09fe99edd91e9696b43eaef80589b1e6091be26f3de248d9c5474d2f744c83",
+  "device_kem_pub": "04224c2566e96ed7efb9175206deba9a10bd4100dfbe918ddcca75a08c858ed47e38280c931fd5078f0f79c33fc58e17bd3b3a1130081c971c64afd451240fb46a",
+  "transcript": "0000000f726970636f72642d706169722d76310000000c70616972696e672d303030310000001768747470733a2f2f6875622e6578616d706c652e636f6d0000004104349478b6d3a9a23a11718dd370b3fc53f7a3738f9336703c757848b1e62c3b7961986bd4d172511f45ed0284e5d58dddcf2c96116a30cf9044f4d912ac98cb790000004104c0024fb913092ad84c96512e8da20e3d7e62a7c3eebd546e42f06a08f576d6c1f152af6486ce9578f326b29328253ac8f0d6cddfb0a1278a3855d53ca9d36eee000000410436978ebcdda76eb1714a457dc90cef53323b9184472996e25e1041c4765472ed2c09fe99edd91e9696b43eaef80589b1e6091be26f3de248d9c5474d2f744c830000004104224c2566e96ed7efb9175206deba9a10bd4100dfbe918ddcca75a08c858ed47e38280c931fd5078f0f79c33fc58e17bd3b3a1130081c971c64afd451240fb46a",
+  "pairing_mac": "bfd66411d37ed929a2dc676f075cd4b9dd3d35da6596e07e016db5e110ef2027",
+  "confirm_mac": "85ebb52f9ddc0973d26d46a09f3ab9e083b95d90fe584d0fd4f08a513da1f38c",
+  "code": "536990",
+  "invite_uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+  "other_valid_invite_uris": [
+    {
+      "name": "parameters in reverse order",
+      "uri": "ripcord://pair?spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&p=pairing-0001&hub=https://hub.example.com&v=1"
+    },
+    {
+      "name": "local http 127.0.0.1 with port",
+      "uri": "ripcord://pair?v=1&hub=http://127.0.0.1:8787&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k"
+    },
+    {
+      "name": "local http localhost with port",
+      "uri": "ripcord://pair?v=1&hub=http://localhost:8787&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k"
+    },
+    {
+      "name": "https with port",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com:8443&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k"
+    }
+  ],
+  "invalid_invite_uris": [
+    {
+      "name": "version 2",
+      "uri": "ripcord://pair?v=2&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "version"
+    },
+    {
+      "name": "spk missing",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "reason": "malformed"
+    },
+    {
+      "name": "p repeated",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k&p=pairing-0002",
+      "reason": "malformed"
+    },
+    {
+      "name": "extra parameter",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k&x=1",
+      "reason": "malformed"
+    },
+    {
+      "name": "wrong scheme",
+      "uri": "https://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "wrong host",
+      "uri": "ripcord://join?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "fragment",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k#x",
+      "reason": "malformed"
+    },
+    {
+      "name": "percent-encoding",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing%2D0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "empty string",
+      "uri": "",
+      "reason": "malformed"
+    },
+    {
+      "name": "hub over plain http",
+      "uri": "ripcord://pair?v=1&hub=http://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "hub with path",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com/x&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "hub with trailing slash",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com/&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "hub with uppercase",
+      "uri": "ripcord://pair?v=1&hub=https://Hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "hub with port 0",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com:0&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "p with a dot",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=a.b&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "s with padding",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "s of 31 bytes",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBw&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k",
+      "reason": "malformed"
+    },
+    {
+      "name": "spk not base64url",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3k!",
+      "reason": "malformed"
+    },
+    {
+      "name": "spk compressed",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=A2D-1LolWp0xyWHrdMY1bWjASbiSO2H6bOZpYi5g8p-2",
+      "reason": "key"
+    },
+    {
+      "name": "spk off the curve",
+      "uri": "ripcord://pair?v=1&hub=https://hub.example.com&p=pairing-0001&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&spk=BDSUeLbTqaI6EXGN03Cz_FP3o3OPkzZwPHV4SLHmLDt5YZhr1NFyUR9F7QKE5dWN3c8slhFqMM-QRPTZEqyYy3g",
+      "reason": "key"
+    }
+  ]
+}

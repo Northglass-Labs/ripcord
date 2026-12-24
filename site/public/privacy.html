@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Privacy Policy | Ripcord</title>
+<meta name="description" content="What Ripcord stores, who can see it, how long it is kept and how to delete it.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="bar">
+<a class="brand" href="/"><svg viewBox="0 0 780 959" aria-hidden="true"><path fill-rule="evenodd" d="M328,0L328,385L308,385C295.85,385 286,394.85 286,407L286,465L247,465C110.59,465 0,575.59 0,712C0,848.41 110.59,959 247,959L533,959C669.41,959 780,848.41 780,712C780,575.59 669.41,465 533,465L494,465L494,407C494,394.85 484.15,385 472,385L452,385L452,0ZM247,611L533,611C588.78,611 634,656.22 634,712C634,767.78 588.78,813 533,813L247,813C191.22,813 146,767.78 146,712C146,656.22 191.22,611 247,611Z"/></svg><span>Ripcord</span></a>
+<nav aria-label="Main"><ul><li><a href="/privacy" aria-current="page">Privacy</a></li><li><a href="/security">Security</a></li><li><a href="/support">Support</a></li></ul></nav>
+</div>
+</header>
+<main id="main">
+<h1 id="ripcord-privacy-policy">Ripcord Privacy Policy</h1>
+<p>Effective: 2026-12-24</p>
+<h2 id="who-we-are">Who we are</h2>
+<p>Northglass LLC operates the Ripcord hub, the Ripcord relay and the Ripcord website. Ripcord is a Northglass Product. Write to us at hello@northglass.io.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Ripcord has no accounts, no analytics, no ads, no tracking and no third-party SDKs.</li>
+<li>Requests are end-to-end encrypted. Northglass cannot read them and cannot answer for you.</li>
+<li>Northglass can see metadata: which inbox talks to which computer, when, how large, whether you approved or denied, and the names you gave your iPhone and your computers.</li>
+<li>Northglass uses the data only to deliver requests and answers between your paired computers and your iPhone, to send push notifications (the relay keeps your Apple push token so it can wake your iPhone when a request arrives), and to enforce the rate limits that keep the service available.</li>
+<li>We never use the data for analytics, advertising or profiling, and we never sell it.</li>
+<li>Most data expires on its own within hours or days. Ripcord&#39;s servers keep nothing longer than 90 days after its last use.</li>
+</ul>
+<h2 id="the-parts-of-ripcord">The parts of Ripcord</h2>
+<ul>
+<li><strong>The iPhone app</strong> shows requests and signs your answers.</li>
+<li><strong>The <code>ripcord</code> command-line tool</strong> runs on your computer and sends requests.</li>
+<li><strong>The hub</strong> holds encrypted requests and answers so that the iPhone and the computer can each collect theirs. How long is under &quot;How long we keep data&quot;.</li>
+<li><strong>The relay</strong> sends the push notification through Apple.</li>
+<li><strong>The website</strong> at getripcord.app.</li>
+</ul>
+<h2 id="what-stays-on-your-iphone">What stays on your iPhone</h2>
+<ul>
+<li>Keys, in the Secure Enclave.</li>
+<li>Tokens and secrets, in the keychain.</li>
+<li>Paired hubs and computers, received requests and your answers, in the app&#39;s storage.</li>
+<li>Whether you have seen the first-run screen, and whether you chose the light or the dark appearance.</li>
+</ul>
+<p>Received requests stay until 7 days after they expire, or until you choose Clear history in Settings. The rest stays until you leave the hub or delete Ripcord. iOS can keep keychain items after an app is deleted; they never leave your iPhone.</p>
+<h2 id="what-stays-on-your-computer">What stays on your computer</h2>
+<p>The <code>ripcord</code> tool keeps its sender key in a file only you can read, and its links to the hub: the hub, inbox and sender IDs, tokens, and your phone&#39;s public keys and names. <code>ripcord unpair &lt;number or name&gt;</code> or <code>ripcord unpair --all</code> removes the links. The sender key stays in <code>~/.config/ripcord</code> (or <code>$RIPCORD_HOME</code>, or <code>$XDG_CONFIG_HOME/ripcord</code>, when set) until you delete that folder.</p>
+<h2 id="what-northglass-s-hub-stores">What Northglass&#39;s hub stores</h2>
+<ul>
+<li><strong>A pairing slot:</strong> the slot token&#39;s hash, and the computer&#39;s public key and name. After your phone claims it: the phone&#39;s three public keys, the iPhone&#39;s name, the pairing MAC, the inbox ID, the device token&#39;s hash and, for a new inbox, its push capability.</li>
+<li><strong>An inbox&#39;s device row:</strong> the device token&#39;s hash, the phone&#39;s three public keys, the push capability, the iPhone&#39;s name, and when the row was created and last used.</li>
+<li><strong>An inbox&#39;s computers:</strong> for each paired computer, its sender ID, the sender token&#39;s hash, its public key, its name (by default its short host name) and when it was added.</li>
+<li><strong>Requests:</strong> request ID, sender ID, kind, created time, expiry (at most 7 days after it is sent), state, cancel reason, and the encrypted envelope, which the hub cannot read.</li>
+<li><strong>Answers:</strong> request ID, approve or deny, when, which key, and the signature.</li>
+<li><strong>Rate counters:</strong> a count of pairing slots opened, per IP address, until the end of that UTC day.</li>
+</ul>
+<h2 id="what-northglass-s-relay-stores">What Northglass&#39;s relay stores</h2>
+<ul>
+<li><strong>A device:</strong> the Apple push (APNs) device token; whether it is sandbox or production; when it was created, updated and last used; and the IDs (hashes) of its capabilities. The device secret is never stored. Its hash names the record.</li>
+<li><strong>A capability:</strong> its ID (a hash), the name (a hash) of its device record, when it was made, and push counters.</li>
+<li><strong>Rate counters:</strong> a count of device registrations, per IP address, until the end of that UTC day.</li>
+</ul>
+<h2 id="what-we-cannot-see">What we cannot see</h2>
+<p>We cannot read the content of a request: it is encrypted between your computer and your iPhone. We cannot answer for you: an answer must be signed by a key held in your iPhone&#39;s Secure Enclave, and we do not have it.</p>
+<h2 id="service-providers">Service providers</h2>
+<ul>
+<li><strong>Cloudflare</strong> hosts the hub, the relay and the website, and carries their network traffic. It may process IP addresses and connection data.</li>
+<li><strong>Apple</strong> delivers push notifications. Each push carries the device token, the fixed alert &quot;Ripcord: new request&quot;, the hub&#39;s address, the random IDs of the inbox, the computer and the request, the request&#39;s expiry, the encrypted request when it fits (otherwise the iPhone fetches it from the hub), and a collapse ID if the sender set one. Northglass&#39;s relay keeps the device token, as described above, and passes the push to Apple without storing or logging the rest of it: the hub&#39;s address, the IDs, the expiry and the encrypted request. Apple&#39;s handling is governed by Apple&#39;s own terms.</li>
+<li><strong>Our email provider</strong> handles messages you send to hello@northglass.io.</li>
+</ul>
+<p>Each of these providers processes the data only to provide its service to Northglass, and gives it the same or equal protection as this policy.</p>
+<h2 id="logs">Logs</h2>
+<p>Cloudflare Workers Logs records one line per call to the hub and the relay: the service, the route pattern, the status, the bytes received, the request&#39;s random ID, and error and reason codes. Ripcord&#39;s own line never holds a token, key, envelope, name, IP address or APNs token. Cloudflare attaches its own metadata to each log event. We checked on 30 November 2026: it includes the request&#39;s method, its URL and path, the time, the Worker&#39;s name and version, and Cloudflare&#39;s own request and trace IDs. The path carries the random IDs of pairings, inboxes, requests, senders and push capabilities. It never carries a name, a key or what a request says. No IP address, request header or body is logged. Logs are kept for 7 days.</p>
+<h2 id="the-website">The website</h2>
+<p>The website at getripcord.app stores nothing about you. It sets no cookies and runs no analytics and no scripts.</p>
+<h2 id="hubs-run-by-others">Hubs run by others</h2>
+<p>You can point Ripcord at a hub run by someone else. That hub&#39;s operator holds that hub&#39;s data under their own terms, not this policy. Pushes still pass through Northglass&#39;s relay, which stores what is described above. Northglass&#39;s relay sees the hub&#39;s address on each push, with the push&#39;s other contents (see &quot;Service providers&quot;), and passes them to Apple without storing or logging the hub&#39;s address or the rest of the push (it keeps only the device token, as described above).</p>
+<h2 id="how-long-we-keep-data">How long we keep data</h2>
+<ul>
+<li>Pairing slots: 10 minutes after they open, used or not.</li>
+<li>Requests: 24 hours after they expire. A request expires at most 7 days after it is sent. A request is deleted at once when its computer is removed or the inbox is deleted.</li>
+<li>Answers: with their request.</li>
+<li>Inboxes and relay registrations: until you delete them, or 90 days after their last use.</li>
+<li>Rate counters: the end of that UTC day.</li>
+<li>Logs: 7 days.</li>
+<li>Email you send to hello@northglass.io: it stays in that mailbox until Northglass deletes it. The 90-day limit, which is about Ripcord&#39;s servers, does not cover it.</li>
+<li>On your iPhone: as described in &quot;What stays on your iPhone&quot;. On your computer: as described in &quot;What stays on your computer&quot;.</li>
+</ul>
+<h2 id="deleting-your-data">Deleting your data</h2>
+<p>You can delete your data yourself, at once:</p>
+<ul>
+<li><strong>Remove a computer</strong> (Settings, or <code>ripcord unpair &lt;number or name&gt;</code> on that computer) deletes that computer&#39;s link on the hub, with its requests and answers. Its unanswered requests show as withdrawn on your iPhone.</li>
+<li><strong>Leave this hub</strong> (Settings) deletes your iPhone&#39;s inbox on that hub: its name, keys, computers, requests and answers. The hub&#39;s push capability at the relay is revoked. Leaving the last hub also deletes the relay registration, including the push token.</li>
+<li><strong>Clear history</strong> (Settings) deletes settled requests stored on your iPhone. Waiting requests and answers not yet sent stay.</li>
+<li><strong>Deleting Ripcord</strong> removes what it stores in the app&#39;s storage on your iPhone. iOS can keep its keychain items, which never leave your iPhone. Server data then expires on its own.</li>
+</ul>
+<p>If you do nothing, requests are deleted 24 hours after they expire, and inboxes and relay registrations 90 days after their last use.</p>
+<p>If you write to hello@northglass.io, we can answer questions and explain what we hold. Ripcord has no accounts, so nothing Northglass holds can tell us which inbox is yours, and we cannot look up your data by name or email. We therefore cannot delete one person&#39;s data on request. Leaving the hub in the app does that at once, and anything left expires on the schedule above.</p>
+<h2 id="your-choices-and-rights">Your choices and rights</h2>
+<p>Notifications and the camera are optional. To pair, your iPhone needs Face ID or Touch ID set up. Ripcord asks for it only when you answer a critical request, or one sent with <code>--auth biometric</code>. You can turn off notifications, the camera and Face ID for Ripcord in iOS Settings at any time. Without Face ID or Touch ID you can&#39;t answer those requests.</p>
+<p>Depending on where you live, you may have the right to access your data, have it deleted, or object to how it is used, and to complain to a data protection regulator. To use these rights, write to hello@northglass.io. See &quot;Deleting your data&quot; for what we can and cannot do.</p>
+<h2 id="children">Children</h2>
+<p>Ripcord is not directed to children. We do not knowingly collect data from children.</p>
+<h2 id="security">Security</h2>
+<p>How to report a vulnerability, and what we cover, is in the <a href="/security">security policy</a>, also at https://getripcord.app/security.</p>
+<h2 id="changes-to-this-policy">Changes to this policy</h2>
+<p>We post changes here with a new effective date. Material changes are also noted in the repository and in the app&#39;s release notes.</p>
+<h2 id="contact">Contact</h2>
+<p>Northglass LLC, hello@northglass.io.</p>
+</main>
+<footer>
+<p><a href="https://northglass.io/">a Northglass Product</a></p>
+<p><a href="mailto:hello@northglass.io">hello@northglass.io</a> <span aria-hidden="true">&middot;</span> <a href="https://github.com/Northglass-Labs/ripcord">Source</a></p>
+</footer>
+</body>
+</html>

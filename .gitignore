@@ -1,0 +1,14 @@
+target/
+.build/
+.swiftpm/
+.DS_Store
+node_modules/
+.wrangler/
+worker/worker-configuration.d.ts
+ios/Ripcord.xcodeproj/
+ios/RipcordPackage/.build/
+ios/build/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+ios/App/Info.plist
+ios/NotificationService/Info.plist

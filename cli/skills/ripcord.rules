@@ -1,0 +1,9 @@
+# Added by "ripcord setup". Codex's sandbox has no network, so these two commands run outside it, without a prompt.
+# They ask the person you work for on their phone, or wait for the answer. Nothing else is allowed here.
+prefix_rule(
+    pattern = ["ripcord", ["ask", "wait"]],
+    decision = "allow",
+    justification = "Asks the person you work for on their phone, which needs the network.",
+    match = ["ripcord ask Deploy", "ripcord wait --key=deploy"],
+    not_match = ["ripcord unpair --all", "ripcord pair"],
+)

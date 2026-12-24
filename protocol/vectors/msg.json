@@ -1,0 +1,73 @@
+{
+  "description": "msg(): each field is a 4-byte big-endian length followed by its bytes. {\"str\"} is UTF-8 text, {\"hex\"} is raw bytes, {\"u64\"} is an 8-byte big-endian integer (itself length-prefixed).",
+  "cases": [
+    {
+      "name": "no fields",
+      "fields": [],
+      "expected": ""
+    },
+    {
+      "name": "one empty string",
+      "fields": [
+        {
+          "str": ""
+        }
+      ],
+      "expected": "00000000"
+    },
+    {
+      "name": "string then integer",
+      "fields": [
+        {
+          "str": "ab"
+        },
+        {
+          "u64": 1
+        }
+      ],
+      "expected": "000000026162000000080000000000000001"
+    },
+    {
+      "name": "bytes",
+      "fields": [
+        {
+          "hex": "00ff"
+        }
+      ],
+      "expected": "0000000200ff"
+    },
+    {
+      "name": "largest exact JSON integer",
+      "fields": [
+        {
+          "u64": 9007199254740991
+        }
+      ],
+      "expected": "00000008001fffffffffffff"
+    },
+    {
+      "name": "non-ASCII text is not normalized",
+      "fields": [
+        {
+          "str": "café"
+        }
+      ],
+      "expected": "00000005636166c3a9"
+    },
+    {
+      "name": "card info for inbox-1 and sender-1",
+      "fields": [
+        {
+          "str": "ripcord-card-v1"
+        },
+        {
+          "str": "inbox-1"
+        },
+        {
+          "str": "sender-1"
+        }
+      ],
+      "expected": "0000000f726970636f72642d636172642d763100000007696e626f782d310000000873656e6465722d31"
+    }
+  ]
+}

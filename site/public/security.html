@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Security | Ripcord</title>
+<meta name="description" content="How to report a vulnerability in Ripcord, what is in scope, and the threat model.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="bar">
+<a class="brand" href="/"><svg viewBox="0 0 780 959" aria-hidden="true"><path fill-rule="evenodd" d="M328,0L328,385L308,385C295.85,385 286,394.85 286,407L286,465L247,465C110.59,465 0,575.59 0,712C0,848.41 110.59,959 247,959L533,959C669.41,959 780,848.41 780,712C780,575.59 669.41,465 533,465L494,465L494,407C494,394.85 484.15,385 472,385L452,385L452,0ZM247,611L533,611C588.78,611 634,656.22 634,712C634,767.78 588.78,813 533,813L247,813C191.22,813 146,767.78 146,712C146,656.22 191.22,611 247,611Z"/></svg><span>Ripcord</span></a>
+<nav aria-label="Main"><ul><li><a href="/privacy">Privacy</a></li><li><a href="/security" aria-current="page">Security</a></li><li><a href="/support">Support</a></li></ul></nav>
+</div>
+</header>
+<main id="main">
+<h1 id="ripcord-security-policy">Ripcord Security Policy</h1>
+<h2 id="reporting-a-vulnerability">Reporting a vulnerability</h2>
+<p>Email hello@northglass.io with &quot;Security&quot; in the subject, or use <a href="https://github.com/Northglass-Labs/ripcord/security/advisories/new">GitHub&#39;s private vulnerability reporting</a>.</p>
+<p>Do not open a public issue for a vulnerability.</p>
+<h2 id="what-to-include">What to include</h2>
+<ul>
+<li>What the problem is and where it is: the component, the file or the address.</li>
+<li>The steps to reproduce it, or a proof of concept.</li>
+<li>What an attacker gains from it.</li>
+<li>The version you tested: the CLI release, the app version, or the commit.</li>
+</ul>
+<p>Please do not include real request contents or other people&#39;s data.</p>
+<h2 id="what-happens-next">What happens next</h2>
+<ul>
+<li>We acknowledge your report within 3 business days.</li>
+<li>We give a first assessment within 10 business days.</li>
+<li>We update you at least every 14 days.</li>
+<li>For critical and high findings, we ship a fix or give a mitigation plan within 30 days.</li>
+<li>We practise coordinated disclosure: 90 days from your report by default, sooner when a fix ships, or later by agreement.</li>
+</ul>
+<h2 id="scope">Scope</h2>
+<ul>
+<li>The <code>ripcord</code> command-line tool.</li>
+<li>The hub and relay code.</li>
+<li>Northglass&#39;s deployments at <code>hub.getripcord.app</code>, <code>relay.getripcord.app</code> and <code>getripcord.app</code>.</li>
+<li>The iPhone app.</li>
+<li>The protocol, in <code>protocol/SPEC.md</code>.</li>
+</ul>
+<h2 id="out-of-scope">Out of scope</h2>
+<ul>
+<li>Volume-based denial of service.</li>
+<li>Social engineering.</li>
+<li>Physical access to an unlocked device. A way around Face ID or Touch ID, for a request that needs it, is still in scope.</li>
+<li>Attacks that need a compromised sender machine.</li>
+<li>Third-party services, such as Cloudflare and Apple.</li>
+<li>Deployments run by others. A protocol or code bug you find there is still in scope.</li>
+</ul>
+<h2 id="safe-harbour">Safe harbour</h2>
+<p>Research done in good faith within this policy will not meet legal action from Northglass. Good faith means no privacy violations, no degrading the service, and no access to other people&#39;s data.</p>
+<h2 id="supported-versions">Supported versions</h2>
+<ul>
+<li>The latest <code>ripcord</code> CLI release.</li>
+<li>The current version of the app.</li>
+<li>The deployed hub and relay.</li>
+</ul>
+<h2 id="recognition">Recognition</h2>
+<p>With your consent, we credit you in the fix&#39;s release notes. There is no paid bounty.</p>
+<h2 id="threat-model">Threat model</h2>
+<p>Ripcord assumes that the hub, the relay and the network can be hostile. The table shows what each attacker can do and what each cannot.</p>
+<div class="table-wrap" role="region" aria-labelledby="threat-model" tabindex="0">
+<table>
+<thead><tr><th scope="col">Attacker</th><th scope="col">Can</th><th scope="col">Cannot</th></tr></thead>
+<tbody><tr><td>A hub operator, or a compromised hub</td><td>See metadata: inbox and device IDs, timing and sizes, whether you approved or denied, and the names you gave your iPhone and your computers. Drop or delay requests, which fails closed.</td><td>Read a request. Inject a request the phone accepts. Forge or replay an answer: answers are bound to the request ID, the card hash and the expiry.</td></tr><tr><td>The relay operator (Northglass)</td><td>See what each push carries: the push token and capability, the hub&#39;s address, the random IDs of the inbox, the computer and the request, the expiry, the encrypted request when it fits, and timing. Drop pushes. Send a notification of its own for a real request, with its own text on the lock screen.</td><td>Read or forge a request or an answer. Get an answer from its own text: Approve on a notification the app did not write never answers, and the request waits in the app with its verified text.</td></tr><tr><td>A network attacker</td><td>Nothing beyond TLS metadata.</td><td>Read or change anything: requests are end-to-end encrypted and signed.</td></tr><tr><td>A thief with a locked phone</td><td>See that notifications arrive, subject to the iOS preview setting.</td><td>Approve. Unlock or Face ID is required, and the keys never leave the Secure Enclave. You can revoke the phone from your computer: <code>ripcord unpair &lt;number or name&gt;</code>, with the number or name from <code>ripcord devices</code>, or <code>ripcord unpair --all</code>.</td></tr><tr><td>Someone with your unlocked phone</td><td>Read the requests on it. Approve or deny the ones that need no Face ID or Touch ID.</td><td>Answer a critical request, or one sent with <code>--auth biometric</code>: each needs your Face ID or Touch ID, and the passcode doesn&#39;t replace it.</td></tr><tr><td>Someone who photographs a pairing QR code</td><td>Try to pair first.</td><td>Finish pairing: the command-line tool shows the phone&#39;s name and the code and waits for your yes, and the pairing slot is single-use and expires in 10 minutes.</td></tr><tr><td>A flood or a denial of service</td><td>Delay answers.</td><td>Cause an approval: limits apply, and failure is closed.</td></tr></tbody>
+</table>
+</div>
+<h3 id="out-of-scope-a-compromised-sender-machine">Out of scope: a compromised sender machine</h3>
+<p>An attacker who controls the computer that sends requests can send requests and read the answers. They can also pair a phone of their own, because that computer decides whose answers count. Ripcord does not defend against that: the sender is the agent&#39;s own machine.</p>
+<p>That includes an agent that sets out to get around you: on its own computer it could pair a phone that it controls, and approve its own requests. Deny your agents the subcommands <code>setup</code>, <code>pair</code> and <code>unpair</code> of <code>ripcord</code>, and the folder <code>~/.config/ripcord</code> (or <code>$RIPCORD_HOME</code>, or <code>$XDG_CONFIG_HOME/ripcord</code>, when set), in their permission settings. That makes it harder, not impossible: to rule it out, let the question be asked where the agent can&#39;t reach, such as on the server that deploys.</p>
+<h3 id="a-missing-answer-is-never-a-yes">A missing answer is never a yes</h3>
+<p>If no answer arrives, because the request expired, the phone is offline or a hub dropped it, Ripcord never treats that as an approval. A request that does not verify is blocked, and its contents are never shown.</p>
+</main>
+<footer>
+<p><a href="https://northglass.io/">a Northglass Product</a></p>
+<p><a href="mailto:hello@northglass.io">hello@northglass.io</a> <span aria-hidden="true">&middot;</span> <a href="https://github.com/Northglass-Labs/ripcord">Source</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ripcord-hub",
+  "main": "./src/hub/index.ts",
+  "compatibility_date": "2026-11-10",
+  "dev": { "port": 8787 },
+  // Invocation logs would record request headers, which carry bearer tokens.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "durable_objects": { "bindings": [
+      { "name": "HUB_LIMITER", "class_name": "Limiter" },
+      { "name": "INBOX", "class_name": "Inbox" },
+      { "name": "PAIRING", "class_name": "Pairing" }
+    ] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter", "Inbox", "Pairing"] }],
+  // Values for local development; each environment below has its own.
+  "vars": { "HUB_URL": "http://127.0.0.1:8787", "RELAY_URL": "http://127.0.0.1:8788", "INBOX_IDLE_DAYS": "0" },
+  // The development deployment (ripcord-hub-dev on workers.dev).
+  // scripts/deploy-dev.sh passes HUB_URL and RELAY_URL with --var, so the account's
+  // workers.dev subdomain stays out of the repository; without them the hub fails
+  // closed as misconfigured (Wrangler's warning that they are missing from
+  // env.dev.vars is expected). An environment does not inherit bindings or vars.
+  // global_fetch_strictly_public lets the hub reach a relay on the same account's
+  // workers.dev subdomain (otherwise error 1042).
+  "env": {
+    "dev": {
+      "name": "ripcord-hub-dev",
+      "workers_dev": true,
+      "preview_urls": false,
+      "compatibility_flags": ["global_fetch_strictly_public"],
+      "durable_objects": { "bindings": [
+          { "name": "HUB_LIMITER", "class_name": "Limiter" },
+          { "name": "INBOX", "class_name": "Inbox" },
+          { "name": "PAIRING", "class_name": "Pairing" }
+        ] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter", "Inbox", "Pairing"] }],
+      "vars": { "INBOX_IDLE_DAYS": "0" }
+    },
+    // Production on getripcord.app (ADR-010), deployed by scripts/deploy-prod.sh. The hub
+    // has no secret. Custom domains only: no workers.dev name and no preview URLs.
+    "production": {
+      "name": "ripcord-hub",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "hub.getripcord.app", "custom_domain": true }],
+      "compatibility_flags": ["global_fetch_strictly_public"],
+      // Invocation logs would record request headers, which carry bearer tokens.
+      "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+      "durable_objects": { "bindings": [
+          { "name": "HUB_LIMITER", "class_name": "Limiter" },
+          { "name": "INBOX", "class_name": "Inbox" },
+          { "name": "PAIRING", "class_name": "Pairing" }
+        ] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter", "Inbox", "Pairing"] }],
+      "vars": { "HUB_URL": "https://hub.getripcord.app", "RELAY_URL": "https://relay.getripcord.app", "INBOX_IDLE_DAYS": "90" }
+    }
+  }
+}

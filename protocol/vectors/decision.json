@@ -1,0 +1,128 @@
+{
+  "description": "Decisions: D = msg(\"ripcord-decision-v1\", inbox_id, sender_id, request_id, sha256(card), action_id, decided_at, expires_at), signed with ECDSA P-256 over SHA-256. decision_json is the wire JSON; its sig_d is base64url of the 64-byte signature. card names one of cards.",
+  "inbox_id": "inbox-1",
+  "sender_id": "sender-1",
+  "device_sig_sk": "e605eb4008e4062207b83010e27e1e1198bbef6c5000cb1c825081dc056ad160",
+  "device_sig_pub": "04c0024fb913092ad84c96512e8da20e3d7e62a7c3eebd546e42f06a08f576d6c1f152af6486ce9578f326b29328253ac8f0d6cddfb0a1278a3855d53ca9d36eee",
+  "device_sig_strict_sk": "faf5ab76cc18272dcbd2a30eba55e0a9b69078359d28d643985537b4c551503c",
+  "device_sig_strict_pub": "0436978ebcdda76eb1714a457dc90cef53323b9184472996e25e1041c4765472ed2c09fe99edd91e9696b43eaef80589b1e6091be26f3de248d9c5474d2f744c83",
+  "cards": {
+    "unlock": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"AAECAwQFBgcICQoLDA0ODw\",\"title\":\"Deploy café-api to production\",\"body\":\"All the tests have run.\",\"fields\":[{\"k\":\"Agent\",\"v\":\"Claude\"},{\"k\":\"In\",\"v\":\"~/code/web/cafe-api\"}],\"severity\":\"warning\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"unlock\",\"source\":{\"sender\":\"studio mac\"},\"created_at\":1795581172,\"expires_at\":1795581472}",
+    "biometric": "{\"v\":1,\"kind\":\"approval\",\"request_id\":\"EBESExQVFhcYGRobHB0eHw\",\"title\":\"Delete branch release/2026 on example/repo\",\"severity\":\"critical\",\"actions\":[{\"id\":\"approve\",\"label\":\"Approve\",\"style\":\"default\"},{\"id\":\"deny\",\"label\":\"Deny\",\"style\":\"destructive\"}],\"auth\":\"biometric\",\"created_at\":1795581172,\"expires_at\":1795581472}",
+    "notice": "{\"v\":1,\"kind\":\"notice\",\"request_id\":\"ICEiIyQlJicoKSorLC0uLw\",\"title\":\"Nightly backup finished\",\"severity\":\"info\",\"actions\":[],\"auth\":\"none\",\"created_at\":1795581172,\"expires_at\":1795667572}"
+  },
+  "valid": [
+    {
+      "name": "unlock card approved with the standard key",
+      "card": "unlock",
+      "action_id": "approve",
+      "decided_at": 1795581200,
+      "key": "std",
+      "decision_message": "00000013726970636f72642d6465636973696f6e2d763100000007696e626f782d310000000873656e6465722d310000001641414543417751464267634943516f4c4441304f4477000000207c5789a73e40c8af00490780da5fc6f6106cf3fdeabda3cae4030f1dcdc372fa00000007617070726f766500000008000000006b06651000000008000000006b066620",
+      "signature": "fd4d26ea88bd088846cacf6f84530ee22116bb0a6c52535ad2641eab291bb98f09945984cf8bea0adbb5ac44259983f470a8e7d482b0f4714ec770accdfbcbaa",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581200,\"key\":\"std\",\"sig_d\":\"_U0m6oi9CIhGys9vhFMO4iEWuwpsUlNa0mQeqykbuY8JlFmEz4vqCtu1rEQlmYP0cKjn1IKw9HFOx3CszfvLqg\"}",
+      "approved": true
+    },
+    {
+      "name": "biometric card denied with the strict key",
+      "card": "biometric",
+      "action_id": "deny",
+      "decided_at": 1795581300,
+      "key": "strict",
+      "decision_message": "00000013726970636f72642d6465636973696f6e2d763100000007696e626f782d310000000873656e6465722d310000001645424553457851564668635947526f6248423065487700000020f2bf77f8f1f0c037cd41ee09db62ad15bbb87044eab2aebfd0b7b25b60f550790000000464656e7900000008000000006b06657400000008000000006b066620",
+      "signature": "17d6d2e7dca5453a525e061a4ba16277e64d79eade575b12aaed4cdcc70c9e5df1dc712d9e5d43cb44ec73f75ae87792c97abdf3558c1fd5ebf9586c0a2d06b0",
+      "decision_json": "{\"action_id\":\"deny\",\"decided_at\":1795581300,\"key\":\"strict\",\"sig_d\":\"F9bS59ylRTpSXgYaS6Fid-ZNeereV1sSqu1M3McMnl3x3HEtnl1Dy0Tsc_da6HeSyXq981WMH9Xr-VhsCi0GsA\"}",
+      "approved": false
+    },
+    {
+      "name": "unlock card approved with the strict key",
+      "card": "unlock",
+      "action_id": "approve",
+      "decided_at": 1795581250,
+      "key": "strict",
+      "decision_message": "00000013726970636f72642d6465636973696f6e2d763100000007696e626f782d310000000873656e6465722d310000001641414543417751464267634943516f4c4441304f4477000000207c5789a73e40c8af00490780da5fc6f6106cf3fdeabda3cae4030f1dcdc372fa00000007617070726f766500000008000000006b06654200000008000000006b066620",
+      "signature": "bb5d1694e2955cccad01db4b5380ab5c8d3a8a88e860ead623e53eb966da29b22c8f5fc46c6779319c0a7c41eb235337530a40c3b4bf19fc6f752a9c5a634c70",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581250,\"key\":\"strict\",\"sig_d\":\"u10WlOKVXMytAdtLU4CrXI06iojoYOrWI-U-uWbaKbIsj1_EbGd5MZwKfEHrI1M3UwpAw7S_GfxvdSqcWmNMcA\"}",
+      "approved": true
+    },
+    {
+      "name": "unlock card denied exactly at expiry",
+      "card": "unlock",
+      "action_id": "deny",
+      "decided_at": 1795581472,
+      "key": "std",
+      "decision_message": "00000013726970636f72642d6465636973696f6e2d763100000007696e626f782d310000000873656e6465722d310000001641414543417751464267634943516f4c4441304f4477000000207c5789a73e40c8af00490780da5fc6f6106cf3fdeabda3cae4030f1dcdc372fa0000000464656e7900000008000000006b06662000000008000000006b066620",
+      "signature": "a30254d2b7730c5b785b0e14ce690d2b06427f39d1d8cafbc40e4f2b13f4073cb3fe66e68e0f009d933ec87d20df13d810c0f67dc2afd45d16438ad0f0c521f8",
+      "decision_json": "{\"action_id\":\"deny\",\"decided_at\":1795581472,\"key\":\"std\",\"sig_d\":\"owJU0rdzDFt4Ww4UzmkNKwZCfznR2Mr7xA5PKxP0Bzyz_mbmjg8AnZM-yH0g3xPYEMD2fcKv1F0WQ4rQ8MUh-A\"}",
+      "approved": false
+    }
+  ],
+  "invalid": [
+    {
+      "name": "standard key on a biometric card",
+      "card": "biometric",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581300,\"key\":\"std\",\"sig_d\":\"ZJqQn_Jlo5uVp0vctjKAZ-NXMRrXOoSQYZ6sayFSMhhtA1u38dC6x4GJNJ9En_6WOCEtpFf9cGOp-3LHQairnQ\"}",
+      "reason": "wrong_key"
+    },
+    {
+      "name": "action the card does not have",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"maybe\",\"decided_at\":1795581200,\"key\":\"std\",\"sig_d\":\"QHWsD0seQqp52i2d75cvmdYoEAhZyhIOovfA4h0Auu88UZwdHuFYMdUJ7TB795o_xl6iQIXPeSySrxsgXwkfKQ\"}",
+      "reason": "unknown_action"
+    },
+    {
+      "name": "approve on a notice",
+      "card": "notice",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581200,\"key\":\"std\",\"sig_d\":\"YovPWysX4YO5Z7wh1AUQabWIVU96j4ocFk5ix23MhKd6YSSCZm82Noh0jOzFXa1CX802tzNex9Mmm4APwv-osQ\"}",
+      "reason": "unknown_action"
+    },
+    {
+      "name": "decided one second after expiry",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581473,\"key\":\"std\",\"sig_d\":\"BxChqYC2TvvcVerSBnmF_ReS5oYuau_pFxIHYHrv2DjfFCJLbti7g1vZgD7oN1_F6CeuBwx_jtVjxe-P2z05kg\"}",
+      "reason": "after_expiry"
+    },
+    {
+      "name": "deny re-labelled approve after signing",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581200,\"key\":\"std\",\"sig_d\":\"MWq6ACS3p3E7sq-BFAg_VJkCGFsuePxzs37IBQXEYF3IDwgWG9KuHxIxZiKNaE_bJbA8am22ukivPX3RrF5cvg\"}",
+      "reason": "signature"
+    },
+    {
+      "name": "decided_at changed by one second",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581201,\"key\":\"std\",\"sig_d\":\"_U0m6oi9CIhGys9vhFMO4iEWuwpsUlNa0mQeqykbuY8JlFmEz4vqCtu1rEQlmYP0cKjn1IKw9HFOx3CszfvLqg\"}",
+      "reason": "signature"
+    },
+    {
+      "name": "signed over the biometric card, sent for the unlock card",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581200,\"key\":\"std\",\"sig_d\":\"O2c-FneBVBOJRE5L48n0lm7dK4pS454fHv7BA04DQvyxef10by8ZKjAQbNDfUHfybq4-WZy9VxbPXr0LfFtxPg\"}",
+      "reason": "signature"
+    },
+    {
+      "name": "signed by the sender key",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581200,\"key\":\"std\",\"sig_d\":\"KIL6ysjaYiCnOz6iUJbSMujrwoZCGXNW-2OzP5TS3mqws80Bs65Ka5jI7oU429BhenldczeDItgYpU0wa4kqRg\"}",
+      "reason": "signature"
+    },
+    {
+      "name": "key changed from std to strict after signing",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581200,\"key\":\"strict\",\"sig_d\":\"_U0m6oi9CIhGys9vhFMO4iEWuwpsUlNa0mQeqykbuY8JlFmEz4vqCtu1rEQlmYP0cKjn1IKw9HFOx3CszfvLqg\"}",
+      "reason": "signature"
+    },
+    {
+      "name": "sig_d is not base64url",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581200,\"key\":\"std\",\"sig_d\":\"!!!\"}",
+      "reason": "malformed"
+    },
+    {
+      "name": "sig_d is 63 bytes",
+      "card": "unlock",
+      "decision_json": "{\"action_id\":\"approve\",\"decided_at\":1795581200,\"key\":\"std\",\"sig_d\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF\"}",
+      "reason": "malformed"
+    }
+  ]
+}

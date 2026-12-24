@@ -1,0 +1,25 @@
+{
+  "name": "ripcord-worker",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": "^26.0.0" },
+  "scripts": {
+    "types": "WRANGLER_SEND_METRICS=false wrangler types --include-env=false -c wrangler.hub.jsonc worker-configuration.d.ts",
+    "typecheck": "npm run types && tsc --noEmit",
+    "lint": "(test -e worker-configuration.d.ts || npm run types) && eslint src test",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run lint && npm run test"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.0",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.0"
+  },
+  "allowScripts": { "esbuild": false, "fsevents": false, "workerd": false }
+}

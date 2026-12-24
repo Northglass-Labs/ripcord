@@ -1,0 +1,62 @@
+# Keeping Ripcord patched
+
+Every part of Ripcord that holds outside code is checked for known vulnerabilities every day, and fixes merge by
+themselves where that is safe.
+
+| Part | Outside code it ships | How a fix reaches people |
+|---|---|---|
+| Hub and relay | None. Cloudflare patches the runtime they run on. | Only Ripcord's own fixes: `scripts/deploy-prod.sh` |
+| Website | None. | Only Ripcord's own fixes: `scripts/deploy-site.sh` |
+| iPhone app | None. iOS updates patch Apple's frameworks. | Only Ripcord's own fixes: a new build |
+| Command-line tool | The Rust crates in `cli/Cargo.lock` | A release, then `brew upgrade`; where it was built from source, building it again |
+| The tools that build and test them | The npm packages in `worker/`, and GitHub's actions | A merge; nothing to release |
+
+## What happens by itself
+
+1. **Dependabot proposes updates every day** (`.github/dependabot.yml`). A new version waits three days first, so a bad
+   one has time to be withdrawn. A security update comes at once.
+2. **CI tests each one** (`.github/workflows/ci.yml`): the tool's tests, the servers' tests, and `scripts/audit.mjs`, which
+   asks osv.dev about every package in both lock files.
+3. **An update that passes merges by itself** when `scripts/update-policy.mjs` allows it: a compatible update of one of
+   Ripcord's own dependencies, with what only that dependency brings.
+4. **Every day** (`.github/workflows/audit.yml`) `main` and the newest release of the command-line tool are checked again.
+   Production is compared with `main`: the hub and the relay name the commit they were deployed from, and the website is
+   compared file by file. The maintainers hear of a failure, so a fix that nobody merged, or that was merged and never
+   released or deployed, is noticed.
+
+## What waits for a person
+
+- **Updates labelled `daily-run`**: the crates the cryptography is made of, the tools that deploy the servers and anything
+  those run, updates that may break Ripcord, a package whose maintainers changed, and GitHub's actions. They need a
+  review because they reach signing keys or the deploy token.
+- **A release of the command-line tool.** People have a fix only once it is released and the Homebrew formula names that
+  release (`docs/release.md`). A tool built from source has to be built again.
+- **Any deploy or app build.** A maintainer starts it and confirms it on the phone. That holds back no fix for a
+  vulnerable package in the servers, the website or the app, because they ship no outside code.
+
+## Checking by hand
+
+```sh
+node scripts/audit.mjs                 # what this checkout ships and builds with
+node scripts/audit.mjs some/Cargo.lock # one lock file
+node scripts/production.mjs            # whether production runs what this checkout holds
+```
+
+They exit 1 when they find something, and 2 when they could not check.
+
+## Setting it up on GitHub
+
+In the repository's settings, turn on Dependabot alerts and Dependabot security updates. The workflows need no secret.
+
+A public repository has these on as well:
+
+- secret scanning with push protection, and private vulnerability reporting, which `SECURITY.md` names;
+- immutable releases: once a release is published, nobody can swap its files or move its tag;
+- for Actions: read-only permissions unless a job asks for more, actions pinned to a full commit, and a maintainer's
+  approval before a workflow runs for somebody from outside;
+- a rule that `main` can't be deleted or rewritten.
+
+In a private repository the jobs on a Mac are left out: GitHub counts each of their minutes ten times there.
+
+A new part with outside packages, such as an Android app, needs three additions: its folder in `.github/dependabot.yml`,
+its lock file in `scripts/audit.mjs`, and its rule in `scripts/update-policy.mjs`.

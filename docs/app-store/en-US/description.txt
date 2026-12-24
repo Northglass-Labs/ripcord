@@ -1,0 +1,21 @@
+Ripcord lets the agents, scripts and automations on your computer ask you before they act, and puts the answer in your hands.
+
+When something on your computer needs a decision, such as deploying a release, deleting a branch or running a command, the ripcord command-line tool sends a request to your iPhone. You see what is asked, who asked, how urgent it is and how long is left. You approve or deny, and your answer is signed on this iPhone. The tool checks the signature before it carries on. If no valid answer comes back, the tool exits with a non-zero code.
+
+How it works
+- Install the tool on a Mac or Linux computer: brew install northglass-labs/tap/ripcord
+- Pair a computer once: run ripcord setup there, scan the QR code, and compare the six-digit code on both screens.
+- Requests are end-to-end encrypted from your computer to this iPhone. The hub and push relay that carry them hold ciphertext and cannot read a request or answer for you.
+- A request that does not verify is shown as blocked, never as a request you can answer.
+- Answer from the lock screen or in the app. A request can require Face ID before your answer is signed.
+- Plain notices (for example, "Backup finished") arrive the same way.
+
+What Ripcord collects
+No accounts, no analytics, no advertising and no third-party SDKs. The relay stores your device's push token. The hub stores encrypted requests briefly, plus identifiers, sizes and timing, whether you approved or denied, and the names you give your iPhone and your computers. The privacy policy has the details.
+
+What you need
+Ripcord needs an iPhone with Face ID or Touch ID set up, the free ripcord command-line tool on a computer, and a hub (use Northglass's or run your own). The app includes a sample request so you can see how a request looks before you pair. Notifications, the camera (to scan the pairing code) and Face ID are used only for the features above.
+
+Ripcord is open source under the Apache-2.0 licence.
+
+a Northglass Product

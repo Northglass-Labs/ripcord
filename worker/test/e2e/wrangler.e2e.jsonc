@@ -1,0 +1,24 @@
+{
+  // Test-only: the hub and the relay in one Worker, so they run in one runtime.
+  "name": "ripcord-e2e",
+  "main": "./entry.ts",
+  "compatibility_date": "2026-11-10",
+  "durable_objects": {
+    "bindings": [
+      { "name": "INBOX", "class_name": "Inbox" },
+      { "name": "PAIRING", "class_name": "Pairing" },
+      { "name": "HUB_LIMITER", "class_name": "Limiter" },
+      { "name": "RELAY_DEVICE", "class_name": "RelayDevice" },
+      { "name": "RELAY_CAP", "class_name": "RelayCap" },
+      { "name": "RELAY_LIMITER", "class_name": "Limiter" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Inbox", "Pairing", "Limiter", "RelayDevice", "RelayCap"] }],
+  "vars": {
+    "HUB_URL": "https://hub.example.com",
+    "RELAY_URL": "https://relay.example.com",
+    "INBOX_IDLE_DAYS": "0",
+    "APNS_TOPIC": "com.northglass.ripcord",
+    "DEVICE_IDLE_DAYS": "0"
+  }
+}

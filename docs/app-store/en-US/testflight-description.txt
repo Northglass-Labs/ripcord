@@ -1,0 +1,15 @@
+Ripcord lets the agents and scripts on your computer ask you before they act. The request comes to your iPhone. You approve or deny it there, and your answer is signed on the phone.
+
+The other half is the ripcord command on a Mac or a Linux computer:
+brew install northglass-labs/tap/ripcord
+ripcord setup
+
+ripcord setup pairs this iPhone, sends a first request, and offers to tell your coding agents to ask you.
+
+No computer at hand? Tap "Try a sample request" on the pairing page or on the empty inbox.
+
+To pair, the iPhone needs Face ID or Touch ID set up.
+
+There are no accounts, no analytics and no ads. Requests are end-to-end encrypted: the servers that carry them cannot read them.
+
+a Northglass Product
