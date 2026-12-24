@@ -223,7 +223,9 @@ Pushing the tag and publishing the release are each the owner's yes.
    trial: it builds all four files and makes no release.
 3. Push the tag `v<version>`. `.github/workflows/release.yml` builds the tool for Macs and for Linux, each for Intel and ARM
    processors, and attaches the files to a draft release with their checksums. GitHub also signs a statement of the commit
-   and the workflow that made each file; `gh attestation verify <file> --repo Northglass-Labs/ripcord` checks it.
+   and the workflow that made each file; `gh attestation verify <file> --repo Northglass-Labs/ripcord` checks it. Each file
+   also holds the licences of the code by others in the tool, which the build collects (`scripts/third-party-licences.mjs`);
+   a crate that brings none stops the release.
 4. Publish the draft.
 5. Run `scripts/homebrew-formula.sh <version>`. The script downloads the four files, checks with `gh attestation verify`
    that the Release workflow built each one from the tag, and writes their addresses and checksums into the formula.

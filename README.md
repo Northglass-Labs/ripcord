@@ -181,4 +181,6 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to build and test each part.
 
 Apache License 2.0. See [`LICENSE`](LICENSE) and `NOTICE`.
 
+The ready-made programs contain code by others. Its licences come with each program, in `LICENSE-THIRD-PARTY.txt` and `LICENSE-RUST-LIBRARY.html`.
+
 a Northglass Product

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, describe, test } from "node:test";
 
@@ -13,18 +13,29 @@ const other = process.arch === "arm64" ? "x86_64-apple-darwin" : "aarch64-apple-
 const work = mkdtempSync(join(tmpdir(), "ripcord-release-"));
 after(() => rmSync(work, { recursive: true }));
 
-/** Runs the script with a stand-in for cargo, which "builds" a tool that says it is `says`. */
-function run({ target = host, tag, says = `ripcord ${version}` }) {
+/**
+ * Runs the script with a stand-in for cargo, which "builds" a tool that says it is `says` from one crate with these licence
+ * files, and one for rustc, whose toolchain holds the Rust library's licences unless `library` is false.
+ */
+function run({ target = host, tag, says = `ripcord ${version}`, crate = { LICENSE: "Copyright (c) Somebody Else" }, library = true }) {
   const folder = mkdtempSync(join(work, "run-"));
-  const cargo = join(folder, "cargo");
-  writeFileSync(cargo, `#!/bin/bash
-echo "$* CC=\${CC_x86_64_unknown_linux_musl:-}" >> "${folder}/cargo.log"
+  const program = (name, script) => { writeFileSync(join(folder, name), `#!/bin/bash\n${script}`); chmodSync(join(folder, name), 0o755); };
+  program("cargo", `echo "$* CC=\${CC_x86_64_unknown_linux_musl:-}" >> "${folder}/cargo.log"
+if [[ $1 == metadata ]]; then cat "${folder}/metadata.json"; exit; fi
 mkdir -p "$CARGO_TARGET_DIR/${target}/release"
 printf '#!/bin/bash\\necho "${says}"\\n' > "$CARGO_TARGET_DIR/${target}/release/ripcord"
 chmod +x "$CARGO_TARGET_DIR/${target}/release/ripcord"
 `);
-  chmodSync(cargo, 0o755);
-  const env = { PATH: `${folder}:/usr/bin:/bin`, CARGO_TARGET_DIR: join(folder, "target"), ...(tag === undefined ? {} : { TAG: tag }) };
+  program("rustc", `[[ "$*" == "--print sysroot" ]] && echo "${folder}/toolchain"\n`);
+  mkdirSync(join(folder, "toolchain/share/doc/rust"), { recursive: true });
+  if (library) writeFileSync(join(folder, "toolchain/share/doc/rust/COPYRIGHT-library.html"), "<p>The Rust Project Developers</p>");
+  mkdirSync(join(folder, "crate"));
+  for (const [name, text] of Object.entries(crate)) writeFileSync(join(folder, "crate", name), text);
+  writeFileSync(join(folder, "metadata.json"), JSON.stringify({
+    packages: [{ id: "tool" }, { id: "crate", name: "crate", version: "4.5.6", license: "MIT", manifest_path: join(folder, "crate/Cargo.toml"), targets: [{ kind: ["lib"] }] }],
+    resolve: { root: "tool", nodes: [{ id: "tool", deps: [{ pkg: "crate", dep_kinds: [{ kind: null }] }] }, { id: "crate", deps: [] }] },
+  }));
+  const env = { PATH: `${folder}:${dirname(process.execPath)}:/usr/bin:/bin`, CARGO_TARGET_DIR: join(folder, "target"), ...(tag === undefined ? {} : { TAG: tag }) };
   const result = spawnSync(join(repo, "scripts/release-binary.sh"), [target, join(folder, "dist")], { env, encoding: "utf8" });
   let built = [];
   try { built = readdirSync(join(folder, "dist")).sort(); } catch { /* nothing was made */ }
@@ -40,9 +51,25 @@ describe("one release file", () => {
     const name = `ripcord-${version}-${host}`;
     assert.deepEqual(built, [`${name}.tar.gz`, `${name}.tar.gz.sha256`]);
     const files = execFileSync("/usr/bin/tar", ["-tzf", join(folder, "dist", `${name}.tar.gz`)], { encoding: "utf8" });
-    assert.deepEqual(files.trim().split("\n").filter((f) => !f.endsWith("/")).sort(), ["LICENSE", "NOTICE", "README.md", "ripcord"].map((f) => `${name}/${f}`));
+    assert.deepEqual(files.trim().split("\n").filter((f) => !f.endsWith("/")).sort(), ["LICENSE", "LICENSE-RUST-LIBRARY.html", "LICENSE-THIRD-PARTY.txt", "NOTICE", "README.md", "ripcord"].map((f) => `${name}/${f}`));
     execFileSync("/usr/bin/shasum", ["-a", "256", "--check", `${name}.tar.gz.sha256`], { cwd: join(folder, "dist") });
     assert.match(log, /^build --release --locked /, "exactly the versions in Cargo.lock");
+  });
+
+  test("holds the licences of the code by others in the tool, for this kind of computer", () => {
+    const { folder, log } = run({ target: other });
+    const packed = (file) => execFileSync("/usr/bin/tar", ["-xzOf", join(folder, "dist", `ripcord-${version}-${other}.tar.gz`), `ripcord-${version}-${other}/${file}`], { encoding: "utf8" });
+    assert.match(packed("LICENSE-THIRD-PARTY.txt"), /crate 4\.5\.6[\s\S]*Copyright \(c\) Somebody Else/);
+    assert.match(packed("LICENSE-RUST-LIBRARY.html"), /The Rust Project Developers/);
+    assert.match(log, new RegExp(`^metadata .*--locked.* --filter-platform ${other} `, "m"));
+  });
+
+  test("is not made without them", () => {
+    for (const [what, options] of [["the crate's", { crate: {} }], ["the Rust library's", { library: false }]]) {
+      const { status, built } = run(options);
+      assert.notEqual(status, 0, what);
+      assert.deepEqual(built, [], what);
+    }
   });
 
   test("a tag that is not this version builds nothing", () => {

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the command-line tool for one kind of computer and packs it for a release:
-#   <folder>/ripcord-<version>-<target>.tar.gz    the tool, LICENSE, NOTICE and README.md
+#   <folder>/ripcord-<version>-<target>.tar.gz    the tool, LICENSE, NOTICE and README.md, and the licences of the code by
+#                                                 others in the tool: LICENSE-THIRD-PARTY.txt, LICENSE-RUST-LIBRARY.html
 #   <folder>/ripcord-<version>-<target>.tar.gz.sha256
 #
 # Usage: scripts/release-binary.sh <target> <folder>
@@ -37,8 +38,13 @@ fi
 name="ripcord-$version-$target"
 work="$(mktemp -d)"
 trap 'rm -rf -- "${work:?}"' EXIT
-mkdir -p "$work/$name" "$out"
+mkdir -p "$work/$name"
 cp "$tool" "$root/LICENSE" "$root/NOTICE" "$root/README.md" "$work/$name/"
+# Homebrew installs every file whose name starts with LICENSE along with the tool.
+cargo metadata --format-version 1 --locked --filter-platform "$target" --manifest-path "$root/cli/Cargo.toml" >"$work/metadata.json"
+node "$root/scripts/third-party-licences.mjs" "$target" "$work/metadata.json" >"$work/$name/LICENSE-THIRD-PARTY.txt"
+cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" "$work/$name/LICENSE-RUST-LIBRARY.html"
+mkdir -p "$out"
 tar -czf "$out/$name.tar.gz" -C "$work" "$name"
 (cd "$out" && if command -v sha256sum >/dev/null; then sha256sum "$name.tar.gz"; else shasum -a 256 "$name.tar.gz"; fi >"$name.tar.gz.sha256")
 echo "$out/$name.tar.gz"
