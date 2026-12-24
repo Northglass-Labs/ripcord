@@ -5,7 +5,7 @@ import { hub } from "../support/hub";
 import { addTestSender } from "../support/inbox";
 import { pairNewInbox } from "../support/pairing";
 import { cancel, decide, EXPIRES, longPoll, sendRequest } from "../support/requests";
-import { hubClock } from "../support/runtime";
+import { hubClock, lengthenLongPolls } from "../support/runtime";
 import { openWait } from "../support/ws";
 import { testVectors } from "../support/vectors";
 
@@ -84,6 +84,7 @@ describe("waiting senders", () => {
     expect(Date.now() - started).toBeGreaterThanOrEqual(190);
     expect(await quiet.json()).toEqual({ state: "pending" });
 
+    lengthenLongPolls();
     const waiting = longPoll(inbox, idle);
     const { json } = firstDecision();
     expect((await decide(inbox, idle, json)).status).toBe(200);
@@ -91,7 +92,7 @@ describe("waiting senders", () => {
 
     const instant = Date.now();
     expect(await (await longPoll(inbox, idle)).json()).toEqual({ state: "decided", decision: (JSON.parse(json) as unknown) });
-    expect(Date.now() - instant).toBeLessThan(150);
+    expect(Date.now() - instant).toBeLessThan(1500);
 
     const stale = await sendRequest(inbox);
     hubClock().now = EXPIRES + 1;

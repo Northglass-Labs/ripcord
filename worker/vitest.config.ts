@@ -14,6 +14,10 @@ const TEST_VECTORS = {
   decision: vector("decision"),
 };
 
+// Before a test counts as stuck. One that takes 0.2 s on a developer's machine has taken 2 s on GitHub's, so the usual 5 s would
+// make a busy machine look like a broken test.
+const testTimeout = 20_000;
+
 export default defineConfig({
   test: {
     projects: [
@@ -28,6 +32,7 @@ export default defineConfig({
         ],
         test: {
           name: "hub",
+          testTimeout,
           include: ["test/shared/**/*.test.ts", "test/hub/**/*.test.ts"],
           setupFiles: ["./test/support/hub-setup.ts"],
         },
@@ -41,6 +46,7 @@ export default defineConfig({
         ],
         test: {
           name: "relay",
+          testTimeout,
           include: ["test/relay/**/*.test.ts"],
           setupFiles: ["./test/support/relay-setup.ts"],
         },
@@ -54,6 +60,7 @@ export default defineConfig({
         ],
         test: {
           name: "e2e",
+          testTimeout,
           include: ["test/e2e/**/*.test.ts"],
           setupFiles: ["./test/support/e2e-setup.ts"],
         },

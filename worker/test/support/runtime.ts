@@ -35,6 +35,12 @@ export function installHubTestRuntime(): void {
   setHubRuntime({ now: () => clock.now, longPollMs: 200, relayClient: () => relay });
 }
 
+// 200 ms are for the long poll that has to run out. From here on they last two seconds, so that an answer which ends one, or
+// comes without one, can't be mistaken for a poll that ran out, on a busy machine either.
+export function lengthenLongPolls(): void {
+  setHubRuntime({ longPollMs: 2000 });
+}
+
 export function uninstallHubTestRuntime(): void {
   resetHubRuntime();
 }

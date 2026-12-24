@@ -5,7 +5,7 @@ import { newId, newToken } from "../../src/shared/ids";
 import { hub } from "../support/hub";
 import { addTestSender } from "../support/inbox";
 import { claimBody, openSlot, pairNewInbox, senderBody } from "../support/pairing";
-import { hubClock, testIp, T0 } from "../support/runtime";
+import { hubClock, lengthenLongPolls, testIp, T0 } from "../support/runtime";
 import { hexToB64url, testVectors, uriParam } from "../support/vectors";
 
 function userTables(pairingId: string): Promise<string[]> {
@@ -200,6 +200,7 @@ describe("pairing slots", () => {
     expect(Date.now() - started).toBeGreaterThanOrEqual(190);
     expect((await quiet.json<{ state: string }>()).state).toBe("open");
 
+    lengthenLongPolls();
     const waiting = view(pairingId, slotToken, "?wait=25");
     const claimed = await claimNew(pairingId);
     expect(claimed.status).toBe(200);
@@ -210,7 +211,7 @@ describe("pairing slots", () => {
     expect((await confirm(pairingId, slotToken)).status).toBe(200);
     const done = await view(pairingId, slotToken, "?wait=25");
     expect((await done.json<{ state: string }>()).state).toBe("confirmed");
-    expect(Date.now() - instant).toBeLessThan(150);
+    expect(Date.now() - instant).toBeLessThan(1500);
 
     for (const bad of ["?wait=26", "?wait=-1", "?wait=x"]) expect((await view(pairingId, slotToken, bad)).status).toBe(400);
   });
