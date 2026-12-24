@@ -30,7 +30,8 @@ test("generated pages are up to date", () => {
 test("the home page says how to get each part, and where the source is", () => {
   const home = pageHtml("index.html");
   assert.ok(home.includes("<code>brew install northglass-labs/tap/ripcord</code>"), "the tool");
-  assert.ok(home.includes("coming to the App Store"), "the app: this changes with the link to get it");
+  // Both change with the link to get it.
+  for (const name of ["index.html", "install.html"]) assert.ok(pageHtml(name).includes("coming to the App Store"), `${name}: the app`);
   assert.match(home, new RegExp(`open source[^<]*Apache License 2\\.0[^<]*<a href="${SOURCE_URL}">`), "the source");
   for (const name of PAGES) assert.doesNotMatch(pageHtml(name), /not published yet|once the (source|repository) is |will be published/i, name);
 });

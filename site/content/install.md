@@ -1,6 +1,6 @@
 # Install the command-line tool
 
-Ripcord has two parts: the app on your iPhone, and the `ripcord` command on each computer or server whose agents or scripts should ask you. This page is for the computer. The app needs iOS 17 or later, and Face ID or Touch ID set up.
+Ripcord has two parts: the app on your iPhone, and the `ripcord` command on each computer or server whose agents or scripts should ask you. This page is for the computer. The app is not out yet: it is coming to the App Store. It needs iOS 17 or later, and Face ID or Touch ID set up.
 
 ## 1. Install it
 
