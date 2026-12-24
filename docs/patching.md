@@ -9,7 +9,7 @@ themselves where that is safe.
 | Website | None. | Only Ripcord's own fixes: `scripts/deploy-site.sh` |
 | iPhone app | None. iOS updates patch Apple's frameworks. | Only Ripcord's own fixes: a new build |
 | Command-line tool | The Rust crates in `cli/Cargo.lock` | A release, then `brew upgrade`; where it was built from source, building it again |
-| The tools that build and test them | The npm packages in `worker/`, and GitHub's actions | A merge; nothing to release |
+| The tools that build and test them | The npm packages in `worker/`, and GitHub's actions | A merge; nothing to release. The Homebrew tap's own workflow is a copy of the one in `packaging/homebrew`, so an update there also has to be pushed to the tap |
 
 ## What happens by itself
 

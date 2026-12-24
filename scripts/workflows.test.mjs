@@ -49,6 +49,16 @@ describe("the workflows", () => {
   });
 });
 
+// The files of packaging/homebrew become a repository of their own, whose workflow would otherwise never get an update.
+test("the Homebrew tap's workflow is pinned like ours, and its updates come with ours", () => {
+  const folder = "packaging/homebrew/.github/workflows";
+  const uses = readdirSync(join(repo, folder)).flatMap((name) => [...read(`${folder}/${name}`).matchAll(/uses: (.+)/g)].map((m) => m[1]));
+  assert.ok(uses.length > 0);
+  for (const use of uses) assert.match(use, /^[\w.-]+\/[\w./-]+@[0-9a-f]{40} # v?\d+(\.\d+)+$/);
+  const [, actions] = read(".github/dependabot.yml").split('package-ecosystem: "github-actions"\n');
+  assert.match(actions, /^ {4}directories: \["\/", "\/packaging\/homebrew\/\.github\/workflows"\]$/m);
+});
+
 test("the daily run checks the packages on main, those of the newest release, and that production runs main", () => {
   const audit = read(".github/workflows/audit.yml");
   assert.match(audit, /schedule:\n\s+- cron: "\d+ \d+ \* \* \*"/);

@@ -48,7 +48,8 @@ updates:
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # Ours, and the ones that the Homebrew tap takes over from packaging/homebrew.
+    directories: ["/", "/packaging/homebrew/.github/workflows"]
     schedule:
       interval: "daily"
       time: "10:00"

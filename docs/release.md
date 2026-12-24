@@ -225,9 +225,11 @@ Pushing the tag and publishing the release are each the owner's yes.
    processors, and attaches the files to a draft release with their checksums. GitHub also signs a statement of the commit
    and the workflow that made each file; `gh attestation verify <file> --repo Northglass-Labs/ripcord` checks it.
 4. Publish the draft.
-5. Run `scripts/homebrew-formula.sh <version>` and push the formula to the tap. The script downloads the four files, checks
-   with `gh attestation verify` that the Release workflow built each one from the tag, and writes their addresses and
-   checksums into the formula. People then get it with `brew upgrade`.
+5. Run `scripts/homebrew-formula.sh <version>`. The script downloads the four files, checks with `gh attestation verify`
+   that the Release workflow built each one from the tag, and writes their addresses and checksums into the formula.
+   Commit it here, then push it to the tap `Northglass-Labs/homebrew-tap` with whatever else has changed in
+   `packaging/homebrew`: the tap holds a copy of that folder. The tap's workflow installs and tests the formula. People
+   then get it with `brew upgrade`.
 
 `scripts/release-binary.sh <target> <folder>` builds and packs one of the files on this computer.
 `scripts/homebrew-formula.sh --local` installs that file with the formula through a temporary tap, tests it and removes it
