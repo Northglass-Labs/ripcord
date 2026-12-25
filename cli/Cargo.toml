@@ -25,19 +25,19 @@ cli = ["dep:clap", "dep:qrcode", "dep:ureq", "dep:rustls", "dep:tungstenite", "d
 clap = { version = "=4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context"], optional = true }
 qrcode = { version = "=0.14.1", default-features = false, optional = true }
 ureq = { version = "=3.5.2", default-features = false, features = ["rustls"], optional = true }
-rustls = { version = "=0.23.46", default-features = false, features = ["std", "ring"], optional = true }
+rustls = { version = "=0.23.49", default-features = false, features = ["std", "ring"], optional = true }
 tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"], optional = true }
 webpki-roots = { version = "=1.0.12", optional = true }
 base64 = { version = "=0.23.1", default-features = false, features = ["std"] }
-getrandom = { version = "=0.4.3", features = ["sys_rng"] }
+getrandom = { version = "=0.4.4", features = ["sys_rng"] }
 hmac = "=0.13.0"
 hpke = { version = "=0.15.3", default-features = false, features = ["alloc", "aes", "nistp"] }
 p256 = { version = "=0.14.0", default-features = false, features = ["ecdsa"] }
 rand_core = { version = "=0.10.1", default-features = false }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
-sha2 = { version = "=0.11.1", default-features = false }
-zeroize = { version = "=1.9.1", default-features = false }
+sha2 = { version = "=0.11.3", default-features = false }
+zeroize = { version = "=1.9.2", default-features = false }
 
 [dev-dependencies]
 hex = "=0.4.3"
