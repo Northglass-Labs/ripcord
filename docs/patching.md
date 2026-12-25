@@ -62,6 +62,9 @@ switched it on. To make that yours, switch `audit.yml` and `retry.yml` off and o
 then `gh workflow enable audit.yml`). In a public repository GitHub also stops the daily runs after 60 days without any
 activity there; switching them on starts them again.
 
+Daily runs start late, often by many hours, and now and then GitHub skips a day. So a run that is missing in the morning is no
+fault yet; one that is missing the next day is.
+
 In a private repository the jobs on a Mac are left out: GitHub counts each of their minutes ten times there.
 
 A new part with outside packages, such as an Android app, needs three additions: its folder in `.github/dependabot.yml`,
