@@ -41,8 +41,9 @@ signed.
 - `scripts/ios-test.sh unit|ui|e2e`: the app's tests on the `Ripcord QA`
   simulator (`e2e` drives the real app against the real CLI, hub and relay). `build` builds the app and its tests once, for
   runs with `RIPCORD_PREBUILT=1` on `Ripcord QA` and `Ripcord QA 2` side by side; `boot` only starts a simulator.
-- `scripts/ios-gallery.sh`: renders every screen and state in light, dark and the largest text on two simulators at a time
-  (about seven minutes), audits each, and exports the screenshots to `ios/build/gallery/`.
+- `scripts/ios-gallery.sh`: renders every screen and state in light, dark and the largest text on two simulators at a time,
+  audits each, and exports the screenshots to `ios/build/gallery/`; then checks the largest text on the smallest iPhone,
+  `Ripcord QA SE` (about fifteen minutes in all).
 - `scripts/ios-store-screenshots.sh`: the five App Store screenshots from the fixtures, on `Ripcord QA` (1206x2622)
   and `Ripcord QA Max` (1320x2868, made on first use), to `ios/build/store-screenshots/<width>x<height>/`; see
   `docs/app-store/screenshots.md` and the demo video's `docs/app-store/demo-video.md`. `ios-test.sh` also reads

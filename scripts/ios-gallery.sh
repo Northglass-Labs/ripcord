@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Render every Ripcord screen and state in light, dark and the largest text size, run the accessibility audit on each,
 # and export the screenshots to ios/build/gallery/<name>-<light|dark|large>.png. The app is built once, then two
-# simulators ("Ripcord QA" and "Ripcord QA 2", made on first use and left on) share the screens.
+# simulators ("Ripcord QA" and "Ripcord QA 2", made on first use and left on) share the screens. After them the smallest
+# iPhone ("Ripcord QA SE") runs LargestTextUITests: large text runs out of room there first, and the audit misses that.
 # Usage: scripts/ios-gallery.sh
 # When a screen fails, the others are still exported and the exit status is not 0.
 set -euo pipefail
@@ -15,13 +16,15 @@ trap 'rm -rf "$RAW"' EXIT
 idle() { top -l 2 -s 1 -n 0 | awk '/CPU usage/ { idle = $7 } END { print int(idle) }'; }
 # One at a time, and the tests only once the Mac has room again: a simulator that starts for the first time keeps every
 # core busy for minutes, and tests on top of that time out. After that it stays on, and there is nothing to wait for.
-for simulator in "Ripcord QA" "Ripcord QA 2"; do
-  RIPCORD_SIMULATOR="$simulator" "$ROOT/scripts/ios-test.sh" boot
+start() { # <simulator> <device type>
+  RIPCORD_SIMULATOR="$1" RIPCORD_SIMULATOR_TYPE="$2" "$ROOT/scripts/ios-test.sh" boot
   for _ in {1..60}; do
     if [[ $(idle) -ge 50 ]]; then break; fi
     sleep 4
   done
-done
+}
+start "Ripcord QA" iPhone-17-Pro
+start "Ripcord QA 2" iPhone-17-Pro
 
 run() { # <number> <simulator> <test class>...
   local number=$1 simulator=$2 only=()
@@ -37,7 +40,9 @@ SECOND=$!
 STATUS=0
 wait "$FIRST" || STATUS=1
 wait "$SECOND" || STATUS=1
-grep -hE "error: |Test case .* failed|Test Case .* failed" "$RAW"/[12].log >&2 || true
+start "Ripcord QA SE" iPhone-SE-3rd-generation
+run 3 "Ripcord QA SE" LargestTextUITests || STATUS=1
+grep -hE "error: |Test case .* failed|Test Case .* failed" "$RAW"/[123].log >&2 || true
 
 rm -rf "$OUT"
 mkdir -p "$OUT"

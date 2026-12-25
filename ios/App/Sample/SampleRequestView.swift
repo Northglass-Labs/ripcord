@@ -21,6 +21,8 @@ struct SampleRequestView: View {
             VStack(spacing: 0) {
                 ScrollView { content.padding(16) }
                 bottom
+                    // Measured before the page, which scrolls, as on the real request's screen.
+                    .layoutPriority(1)
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Sample request")
@@ -72,11 +74,14 @@ struct SampleRequestView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The decision bar until the first answer, then the outcome in its place.
+    /// The decision bar until the first answer, then the outcome in its place. On the smallest iPhone the largest text
+    /// needs more room than there is, so the outcome scrolls there.
     private var bottom: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let text = session.outcomeText {
-                OutcomeLine(meaning: .sample, text: text, identifier: "sample-outcome", capsLines: false)
+                ScrollIfNeeded {
+                    OutcomeLine(meaning: .sample, text: text, identifier: "sample-outcome", capsLines: false)
+                }
             } else {
                 SampleDecisionBar { session.answer($0) }
             }
