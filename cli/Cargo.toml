@@ -23,7 +23,7 @@ cli = ["dep:clap", "dep:qrcode", "dep:ureq", "dep:rustls", "dep:tungstenite", "d
 
 [dependencies]
 clap = { version = "=4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context"], optional = true }
-qrcode = { version = "=0.14.1", default-features = false, optional = true }
+qrcode = { version = "=0.15.0", default-features = false, optional = true }
 ureq = { version = "=3.5.2", default-features = false, features = ["rustls"], optional = true }
 rustls = { version = "=0.23.46", default-features = false, features = ["std", "ring"], optional = true }
 tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"], optional = true }
