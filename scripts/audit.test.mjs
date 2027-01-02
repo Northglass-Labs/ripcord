@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, test } from "node:test";
-import { main, readLock } from "./audit.mjs";
+import { lockAt, main, readLock } from "./audit.mjs";
 
 // Offline: every test drives the audit with a fake fetch. Nothing here reaches osv.dev.
 const CARGO = `version = 4
@@ -62,9 +63,9 @@ function fakeOsv(known = {}, { pages = {} } = {}) {
   return { fetchImpl, queries };
 }
 
-async function run(paths, fetchImpl) {
+async function run(paths, fetchImpl, since) {
   const lines = [];
-  const code = await main(paths, { fetchImpl, print: (line) => lines.push(line) });
+  const code = await main(paths, { fetchImpl, since, print: (line) => lines.push(line) });
   return { code, output: lines.join("\n") };
 }
 
@@ -122,5 +123,73 @@ describe("the audit", () => {
       assert.equal(code, 2);
       assert.match(output, /could not check/);
     }
+  });
+});
+
+describe("the audit of a pull request", () => {
+  const npm = (packages) => JSON.stringify({ lockfileVersion: 3, packages: Object.fromEntries(Object.entries(packages).map(([name, version]) => [`node_modules/${name}`, { version }])) });
+
+  /** A repository whose HEAD holds `before` as its package-lock.json (none when null), with `now` in its working tree. */
+  function update(before, now) {
+    const dir = mkdtempSync(join(work, "repo-"));
+    const git = (...args) => execFileSync("git", ["-C", dir, "-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { env: { PATH: process.env.PATH, HOME: dir, GIT_CONFIG_NOSYSTEM: "1" }, stdio: "pipe" });
+    git("init", "-q", "--initial-branch=main");
+    writeFileSync(join(dir, "README.md"), "x");
+    if (before) writeFileSync(join(dir, "package-lock.json"), npm(before));
+    git("add", ".");
+    git("commit", "-q", "-m", "before");
+    writeFileSync(join(dir, "package-lock.json"), npm(now));
+    return join(dir, "package-lock.json");
+  }
+
+  const osv = () => fakeOsv({ "ws 8.23.1": ["GHSA-ws-1", "GHSA-ws-2"], "ws 8.23.2": ["GHSA-ws-2"], "minimatch 11.0.21": ["GHSA-mm"] }).fetchImpl;
+
+  test("a fix passes while main still holds another vulnerable package, which it names", async () => {
+    const path = update({ ws: "8.23.1", minimatch: "11.0.21" }, { ws: "8.23.1", minimatch: "11.0.31" });
+    const { code, output } = await run([path], osv(), "HEAD");
+    assert.equal(code, 0);
+    assert.match(output, /2 packages, 1 with a known vulnerability, none new since HEAD\n {2}ws 8\.23\.1: https:/);
+  });
+
+  test("a version that fixes one advisory of two passes", async () => {
+    const { code } = await run([update({ ws: "8.23.1" }, { ws: "8.23.2" })], osv(), "HEAD");
+    assert.equal(code, 0);
+  });
+
+  test("an advisory that main does not have fails, and is named as new", async () => {
+    const path = update({ ws: "8.23.2", minimatch: "11.0.31" }, { ws: "8.23.2", minimatch: "11.0.21" });
+    const { code, output } = await run([path], osv(), "HEAD");
+    assert.equal(code, 1);
+    assert.match(output, /2 with a known vulnerability, 1 new since HEAD\n/);
+    assert.match(output, /^ {2}new: minimatch 11\.0\.21: /m);
+    assert.match(output, /^ {2}ws 8\.23\.2: /m);
+  });
+
+  test("another advisory of the same package is new", async () => {
+    const { code } = await run([update({ ws: "8.23.2" }, { ws: "8.23.1" })], osv(), "HEAD");
+    assert.equal(code, 1);
+  });
+
+  test("everything in a lock file that main does not have is new", async () => {
+    const { code } = await run([update(null, { ws: "8.23.1" })], osv(), "HEAD");
+    assert.equal(code, 1);
+  });
+
+  test("says it could not check when main's lock file cannot be read", async () => {
+    const { code, output } = await run([update({ ws: "8.23.1" }, { ws: "8.23.1" })], osv(), "no-such-commit");
+    assert.equal(code, 2);
+    assert.match(output, /could not check/);
+  });
+
+  test("without a commit to compare with, every advisory counts", async () => {
+    const { code } = await run([update({ ws: "8.23.1" }, { ws: "8.23.1" })], osv());
+    assert.equal(code, 1);
+  });
+
+  test("reads a lock file as a commit holds it", () => {
+    const path = update({ ws: "8.23.1" }, { ws: "8.23.4" });
+    assert.equal(lockAt("HEAD", path), npm({ ws: "8.23.1" }));
+    assert.equal(lockAt("HEAD", update(null, { ws: "8.23.4" })), null);
+    assert.throws(() => lockAt("no-such-commit", path));
   });
 });

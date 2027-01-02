@@ -40,6 +40,14 @@ describe("the workflows", () => {
     assert.match(read(".github/workflows/ci.yml"), /^ {2}workflow_dispatch:$/m);
   });
 
+  test("main is audited in full, a pull request for what it brings", () => {
+    const [, audit] = read(".github/workflows/ci.yml").match(/^ {2}audit:\n([\s\S]*?)^ {2}merge-update:$/m);
+    assert.match(audit, /- if: github\.event_name != 'pull_request'\n {8}run: node scripts\/audit\.mjs\n/);
+    assert.match(audit, /- if: github\.event_name == 'pull_request'\n {8}run: node scripts\/audit\.mjs --since HEAD\^1\n/);
+    // The checkout is the merge, and its first parent is main.
+    assert.match(audit, /fetch-depth: 2$/m);
+  });
+
   test("merging is for Dependabot's own package updates that passed every check", () => {
     const merge = read(".github/workflows/ci.yml").split(/^ {2}merge-update:$/m)[1];
     assert.match(merge, /needs: \[cli, worker, audit\]/);
