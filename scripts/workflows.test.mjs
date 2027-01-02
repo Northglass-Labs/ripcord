@@ -57,6 +57,25 @@ describe("the workflows", () => {
   });
 });
 
+/** The versions set by hand under `overrides` that no package needs any more: none asks for exactly an older one. */
+function needless({ overrides = {} }, { packages }) {
+  const older = (a, b) => {
+    const [x, y] = [a, b].map((version) => version.match(/\d+/g).map(Number));
+    const at = x.findIndex((n, i) => n !== y[i]);
+    return at >= 0 && x[at] < y[at];
+  };
+  const asked = (name) => Object.values(packages).flatMap((p) => p.dependencies?.[name] ?? []);
+  return Object.keys(overrides).filter((name) => !asked(name).some((version) => /^\d/.test(version) && older(version, overrides[name])));
+}
+
+test("a fixed version set by hand goes once the tool that held the old one has moved", () => {
+  const lock = (version) => ({ packages: { "node_modules/miniflare": { dependencies: { ws: version } } } });
+  assert.deepEqual(needless({ overrides: { ws: "^8.23.4" } }, lock("8.23.1")), []);
+  for (const version of ["8.23.4", "8.24.0", "^8.0.0"]) assert.deepEqual(needless({ overrides: { ws: "^8.23.4" } }, lock(version)), ["ws"], version);
+  const ours = [read("worker/package.json"), read("worker/package-lock.json")].map((text) => JSON.parse(text));
+  assert.deepEqual(needless(...ours), [], "take these out of worker/package.json and run npm install there");
+});
+
 // The files of packaging/homebrew become a repository of their own, whose workflow would otherwise never get an update.
 test("the Homebrew tap's workflow is pinned like ours, and its updates come with ours", () => {
   const folder = "packaging/homebrew/.github/workflows";

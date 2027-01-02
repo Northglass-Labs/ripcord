@@ -32,6 +32,9 @@ themselves where that is safe.
 - **Updates labelled `daily-run`**: the crates the cryptography is made of, the tools that deploy the servers and anything
   those run, updates that may break Ripcord, a package whose maintainers changed, and GitHub's actions. They need a
   review because they reach signing keys or the deploy token.
+- **A vulnerable package that another one holds at one exact version**, as Cloudflare's tools do. Dependabot can't move it
+  before they do, so a maintainer sets the fixed version under `overrides` in `worker/package.json`. A test says when that
+  can go again.
 - **A release of the command-line tool.** People have a fix only once it is released and the Homebrew formula names that
   release (`docs/release.md`). A tool built from source has to be built again.
 - **Any deploy or app build.** A maintainer starts it and confirms it on the phone. That holds back no fix for a
